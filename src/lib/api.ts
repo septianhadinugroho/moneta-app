@@ -7,12 +7,19 @@ const api = axios.create({
   },
 });
 
-// REQUEST INTERCEPTOR: Selalu sertakan token terbaru
+// REQUEST INTERCEPTOR: Selalu sertakan token terbaru dan timezone offset browser
 api.interceptors.request.use((config) => {
   if (typeof window !== 'undefined') {
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    if ((config.method || 'get').toLowerCase() === 'get') {
+      config.params = {
+        tzOffset: new Date().getTimezoneOffset(),
+        ...(config.params || {}),
+      };
     }
   }
   return config;
