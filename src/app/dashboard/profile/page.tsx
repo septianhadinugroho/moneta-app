@@ -8,6 +8,7 @@ import ProfileForm from '@/components/profile/ProfileForm';
 import PasswordForm from '@/components/profile/PasswordForm';
 import DangerZone from '@/components/profile/DangerZone';
 import EmailOtpModal from '@/components/profile/EmailOtpModal';
+import NotificationSettings from '@/components/profile/NotificationSettings';
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -62,7 +63,10 @@ export default function ProfilePage() {
         }}
       />
 
-      {/* 3. FORM KATA SANDI / INFO GOOGLE */}
+      {/* 3. PENGATURAN PUSH NOTIFICATION */}
+      <NotificationSettings />
+
+      {/* 4. FORM KATA SANDI / INFO GOOGLE */}
       <PasswordForm isGoogleUser={isGoogleUser} />
 
       {/* 4. DANGER ZONE */}

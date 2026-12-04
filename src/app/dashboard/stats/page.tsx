@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import api from '@/lib/api';
 import { formatRupiah } from '@/lib/utils';
+import { onDashboardRefresh } from '@/lib/refreshBus';
 import { 
   PieChart as PieIcon, 
   BarChart3, 
@@ -67,112 +68,61 @@ export default function StatsPage() {
   const [isYearOpen, setIsYearOpen] = useState(false);
 
   const [loading, setLoading] = useState(true);
-  const [txData, setTxData] = useState<any[]>([]);
-  const [allUserTransactions, setAllUserTransactions] = useState<any[]>([]);
+  const [availableYears, setAvailableYears] = useState<number[]>([currentYear]);
+  const [categoryChartData, setCategoryChartData] = useState<
+    { name: string; value: number; color: string; icon: string }[]
+  >([]);
+  const [monthlyCashFlow, setMonthlyCashFlow] = useState<
+    { month: number; income: number; expense: number }[]
+  >([]);
+
+  const fetchStats = async () => {
+    setLoading(true);
+    try {
+      const res = await api.get('/dashboard/stats', {
+        params: { month: selectedMonth, year: selectedYear },
+      });
+      const statsData = res.data?.data || {};
+      setAvailableYears(
+        Array.isArray(statsData.availableYears) && statsData.availableYears.length > 0
+          ? statsData.availableYears
+          : [currentYear]
+      );
+      setCategoryChartData(statsData.expenseCategories || []);
+      setMonthlyCashFlow(statsData.monthlyCashFlow || []);
+    } catch (err) {
+      console.error('Gagal memuat data statistik:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchAllHistory = async () => {
-      try {
-        const res = await api.get('/transactions', { params: { limit: 1000 } });
-        setAllUserTransactions(res.data.data || []);
-      } catch (err) {
-        console.error('Gagal mengambil histori tahun:', err);
-      }
-    };
-    fetchAllHistory();
-  }, []);
-
-  useEffect(() => {
-    const fetchYearlyStats = async () => {
-      setLoading(true);
-      try {
-        const res = await api.get('/transactions', { params: { limit: 1000, year: selectedYear } });
-        setTxData(res.data.data || []);
-      } catch (err) {
-        console.error('Gagal memuat data statistik:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchYearlyStats();
-  }, [selectedYear]);
-
-  // 3. Ekstrak Tahun Unik
-  const dynamicYears = useMemo(() => {
-    const yearsSet = new Set<number>();
-    yearsSet.add(2026);
-    yearsSet.add(currentYear);
-
-    allUserTransactions.forEach((tx) => {
-      if (tx.date || tx.createdAt) {
-        const y = new Date(tx.date || tx.createdAt).getFullYear();
-        if (!isNaN(y)) yearsSet.add(y);
-      }
-    });
-
-    return Array.from(yearsSet).sort((a, b) => a - b);
-  }, [allUserTransactions, currentYear]);
+    fetchStats();
+    return onDashboardRefresh(fetchStats);
+  }, [selectedMonth, selectedYear]);
 
   // Options Dropdown
   const monthOptions = MONTH_NAMES.map((m, idx) => ({ id: String(idx + 1), name: m }));
   const yearOptions = useMemo(() => {
-    return dynamicYears.map((y) => ({ id: String(y), name: String(y) }));
-  }, [dynamicYears]);
-
-  // 4. DATA PIE CHART: Pengeluaran Per Kategori (TERMASUK ICON)
-  const categoryChartData = useMemo(() => {
-    const filtered = txData.filter((tx) => {
-      const d = new Date(tx.date || tx.createdAt);
-      return (
-        d.getMonth() + 1 === selectedMonth &&
-        d.getFullYear() === selectedYear &&
-        String(tx.type).toUpperCase() === 'EXPENSE'
-      );
-    });
-
-    const categoryMap: { [key: string]: { name: string; value: number; color: string; icon: string } } = {};
-
-    filtered.forEach((tx) => {
-      const catName = tx.category?.name || 'Lainnya';
-      const catColor = tx.category?.color || '#0f172a';
-      const catIcon = tx.category?.icon || 'Tag';
-      const amt = Number(tx.amount || 0);
-
-      if (!categoryMap[catName]) {
-        categoryMap[catName] = { name: catName, value: 0, color: catColor, icon: catIcon };
-      }
-      categoryMap[catName].value += amt;
-    });
-
-    return Object.values(categoryMap).sort((a, b) => b.value - a.value);
-  }, [txData, selectedMonth, selectedYear]);
+    return availableYears.map((y) => ({ id: String(y), name: String(y) }));
+  }, [availableYears]);
 
   const totalMonthlyExpense = useMemo(() => {
     return categoryChartData.reduce((acc, curr) => acc + curr.value, 0);
   }, [categoryChartData]);
 
-  // 5. DATA BAR CHART
+  // DATA BAR CHART
   const cashFlowChartData = useMemo(() => {
-    const months = Array.from({ length: 12 }, (_, i) => ({
-      monthName: MONTH_NAMES[i].slice(0, 3),
-      Pemasukan: 0,
-      Pengeluaran: 0,
-    }));
-
-    txData.forEach((tx) => {
-      const d = new Date(tx.date || tx.createdAt);
-      if (d.getFullYear() === selectedYear) {
-        const monthIdx = d.getMonth();
-        const amt = Number(tx.amount || 0);
-        const type = String(tx.type).toUpperCase();
-
-        if (type === 'INCOME') months[monthIdx].Pemasukan += amt;
-        if (type === 'EXPENSE') months[monthIdx].Pengeluaran += amt;
-      }
+    return Array.from({ length: 12 }, (_, i) => {
+      const row = monthlyCashFlow.find((m) => m.month === i + 1);
+      return {
+        monthName: MONTH_NAMES[i].slice(0, 3),
+        Pemasukan: Number(row?.income || 0),
+        Pengeluaran: Number(row?.expense || 0),
+      };
     });
-
-    return months;
-  }, [txData, selectedYear]);
+  }, [monthlyCashFlow]);
 
   return (
     <div className="p-4 sm:p-5 space-y-4 font-sans text-slate-900 dark:text-slate-100 transition-colors">

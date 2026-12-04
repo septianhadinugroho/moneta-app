@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
 import { formatRupiah } from '@/lib/utils';
+import { onDashboardRefresh } from '@/lib/refreshBus';
 import { 
   Search, 
   ArrowUpRight, 
@@ -24,6 +25,9 @@ export default function TransactionsPage() {
   const [transactions, setTransactions] = useState<any[]>([]);
   const [wallets, setWallets] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   // Dynamic Month & Year State (Default: Bulan & Tahun Sekarang)
   const [selectedDate, setSelectedDate] = useState(() => new Date());
@@ -60,9 +64,11 @@ export default function TransactionsPage() {
     fetchWallets();
   }, []);
 
-  // Fetch Transaksi Terfilter berdasarkan Month & Year
-  const fetchTransactions = useCallback(async () => {
-    setLoading(true);
+  // Fetch Transaksi Terfilter berdasarkan Month & Year (dengan pagination)
+  const fetchTransactions = useCallback(async (targetPage = 1) => {
+    if (targetPage === 1) setLoading(true);
+    else setLoadingMore(true);
+
     try {
       const currentMonth = selectedDate.getMonth() + 1;
       const currentYear = selectedDate.getFullYear();
@@ -70,7 +76,8 @@ export default function TransactionsPage() {
       const params: any = {
         month: currentMonth,
         year: currentYear,
-        limit: 100, // Ambil seluruh transaksi dalam bulan terkait
+        page: targetPage,
+        limit: 50,
       };
 
       if (search.trim()) params.search = search.trim();
@@ -81,16 +88,23 @@ export default function TransactionsPage() {
       }
 
       const res = await api.get('/transactions', { params });
-      setTransactions(res.data.data || []);
+      const rows = res.data.data || [];
+      const pagination = res.data.pagination || {};
+
+      setTransactions((prev) => (targetPage === 1 ? rows : [...prev, ...rows]));
+      setPage(pagination.currentPage || targetPage);
+      setTotalPages(pagination.totalPages || 1);
     } catch (err) {
       console.error('Gagal mengambil transaksi:', err);
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
   }, [selectedDate, search, selectedWallet, startDate, endDate]);
 
   useEffect(() => {
-    fetchTransactions();
+    fetchTransactions(1);
+    return onDashboardRefresh(() => fetchTransactions(1));
   }, [fetchTransactions]);
 
   // Handler Navigasi Bulan (Maju / Mundur)
@@ -361,6 +375,18 @@ export default function TransactionsPage() {
               </div>
             </div>
           ))}
+
+          {page < totalPages && (
+            <button
+              type="button"
+              onClick={() => fetchTransactions(page + 1)}
+              disabled={loadingMore}
+              className="w-full py-2.5 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-800 rounded-2xl text-xs font-extrabold transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              {loadingMore && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              <span>{loadingMore ? 'Memuat...' : 'Muat Lebih Banyak'}</span>
+            </button>
+          )}
         </div>
       )}
 
@@ -381,7 +407,7 @@ export default function TransactionsPage() {
         setIsWalletDropdownOpen={setIsWalletDropdownOpen}
         onApply={() => {
           setIsFilterOpen(false);
-          fetchTransactions();
+          fetchTransactions(1);
         }}
         onReset={handleResetFilter}
       />
@@ -391,7 +417,7 @@ export default function TransactionsPage() {
         isOpen={Boolean(selectedTx)}
         onClose={() => setSelectedTx(null)}
         transaction={selectedTx}
-        onSuccess={fetchTransactions}
+        onSuccess={() => fetchTransactions(1)}
         onEditClick={(tx) => {
           setSelectedTx(null);
           setEditingTx(tx);
@@ -402,7 +428,7 @@ export default function TransactionsPage() {
         isOpen={Boolean(editingTx)}
         onClose={() => setEditingTx(null)}
         transaction={editingTx}
-        onSuccess={fetchTransactions}
+        onSuccess={() => fetchTransactions(1)}
       />
     </div>
   );

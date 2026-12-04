@@ -68,7 +68,7 @@ export default function LandingPage() {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-2xl h-96 bg-emerald-400/20 dark:bg-emerald-900/20 blur-[120px] pointer-events-none rounded-full animate-pulse transform-gpu" />
 
       {/* FIXED NAVBAR HEADER */}
-      <header className="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-md z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-x border-b border-slate-200/80 dark:border-slate-800 px-4 py-2.5 transition-colors">
+      <header className="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-x border-b border-slate-200/80 dark:border-slate-800 px-4 py-2.5 transition-colors">
         <div className="w-full flex justify-between items-center">
           {/* BRAND LOGO */}
           <div className="flex items-center gap-2 group cursor-pointer">

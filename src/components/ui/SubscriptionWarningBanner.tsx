@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, CheckCircle, Loader2, ArrowRight } from 'lucide-react';
 import api from '@/lib/api';
-import { formatRupiah } from '@/lib/utils';
+import { formatRupiah, getDaysUntilDueDate } from '@/lib/utils';
+import { onDashboardRefresh } from '@/lib/refreshBus';
 
 export default function SubscriptionWarningBanner({ onRefresh }: { onRefresh?: () => void }) {
   const [upcomingSubs, setUpcomingSubs] = useState<any[]>([]);
@@ -14,13 +15,12 @@ export default function SubscriptionWarningBanner({ onRefresh }: { onRefresh?: (
     try {
       const res = await api.get('/subscriptions');
       const allSubs = res.data.data || [];
-      const todayDay = new Date().getDate();
-
       // HANYA ambil tagihan yang BELUM DIBAYAR bulan ini dan mendekati jatuh tempo
       const dueSoon = allSubs.filter((sub: any) => {
         if (sub.status !== 'ACTIVE' || sub.isPaidThisMonth) return false;
-        const diff = sub.dueDate - todayDay;
-        return diff >= 0 && diff <= (sub.reminderDays || 3);
+        const reminderDays = sub.reminderDays || 3;
+        const diff = getDaysUntilDueDate(sub.dueDate, reminderDays);
+        return diff >= 0 && diff <= reminderDays;
       });
 
       setUpcomingSubs(dueSoon);
@@ -31,6 +31,7 @@ export default function SubscriptionWarningBanner({ onRefresh }: { onRefresh?: (
 
   useEffect(() => {
     fetchUpcomingSubscriptions();
+    return onDashboardRefresh(fetchUpcomingSubscriptions);
   }, []);
 
   const handleQuickPay = async (sub: any) => {
@@ -41,7 +42,10 @@ export default function SubscriptionWarningBanner({ onRefresh }: { onRefresh?: (
 
     setPayingId(sub.id);
     try {
-      await api.post(`/subscriptions/${sub.id}/pay`, { targetWalletId: sub.walletId });
+      await api.post(`/subscriptions/${sub.id}/pay`, {
+        targetWalletId: sub.walletId,
+        tzOffset: new Date().getTimezoneOffset(),
+      });
       fetchUpcomingSubscriptions();
       if (onRefresh) onRefresh();
     } catch (err: any) {
@@ -86,8 +90,7 @@ export default function SubscriptionWarningBanner({ onRefresh }: { onRefresh?: (
 
   // JIKA HANYA 1 TAGIHAN: Tampilkan detail tunggal
   const sub = upcomingSubs[0];
-  const todayDay = new Date().getDate();
-  const daysLeft = sub.dueDate - todayDay;
+  const daysLeft = getDaysUntilDueDate(sub.dueDate, sub.reminderDays || 3);
 
   return (
     <div className="p-3.5 bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/80 rounded-2xl flex items-center justify-between gap-3 shadow-2xs animate-in fade-in duration-300">

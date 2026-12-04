@@ -1,9 +1,21 @@
 @import "tailwindcss";
 
 /* CONFIG FONT UTAMA DENGAN TAILWIND V4 @theme BERBASIS VARIABLE NEXT/FONT */
+/* Kunci breakpoint desktop agar seluruh aplikasi tetap merender layout mobile-first */
 @theme {
   --font-sans: var(--font-inter), 'Inter', sans-serif;
   --font-mono: var(--font-inter), 'Inter', sans-serif;
+  --breakpoint-sm: 9999px;
+  --breakpoint-md: 9999px;
+  --breakpoint-lg: 9999px;
+  --breakpoint-xl: 9999px;
+  --breakpoint-2xl: 9999px;
+}
+
+/* Kunci overlay/modal fixed agar tetap berada di dalam frame mobile 430px pada layar desktop */
+.fixed.inset-0 {
+  max-width: 430px;
+  margin-inline: auto;
 }
 
 /* KASIH TAHU TAILWIND V4 UNTUK MEMBACA CLASS .dark DARI NEXT-THEMES */

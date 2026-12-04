@@ -5,6 +5,8 @@ import dynamic from 'next/dynamic';
 import Header from '@/components/ui/Header';
 import BottomNav from '@/components/ui/BottomNav';
 import api from '@/lib/api';
+import { emitDashboardRefresh } from '@/lib/refreshBus';
+import { registerServiceWorker } from '@/lib/pushClient';
 
 // DYNAMIC IMPORT MODAL TRANSAKSI (Memangkas ~250KB JS Unused)
 const TransactionModal = dynamic(
@@ -27,6 +29,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   useEffect(() => {
     fetchWallets();
+    registerServiceWorker().catch(() => {});
   }, []);
 
   return (
@@ -43,7 +46,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           onClose={() => setShowTxModal(false)}
           onSuccess={() => {
             fetchWallets();
-            window.location.reload();
+            emitDashboardRefresh();
           }}
           wallets={wallets}
         />

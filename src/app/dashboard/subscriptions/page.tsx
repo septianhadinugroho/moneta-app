@@ -18,7 +18,8 @@ import {
   Wallet,
 } from 'lucide-react';
 import api from '@/lib/api';
-import { formatRupiah } from '@/lib/utils';
+import { formatRupiah, getDaysUntilDueDate } from '@/lib/utils';
+import { onDashboardRefresh } from '@/lib/refreshBus';
 import CategoryIcon from '@/components/ui/CategoryIcon';
 import SubscriptionModal from '@/components/modals/SubscriptionModal';
 import ConfirmModal from '@/components/modals/ConfirmModal';
@@ -87,6 +88,7 @@ export default function SubscriptionsPage() {
 
   useEffect(() => {
     fetchSubscriptions();
+    return onDashboardRefresh(fetchSubscriptions);
   }, []);
 
   const totalMonthlyCommitment = useMemo(() => {
@@ -124,7 +126,10 @@ export default function SubscriptionsPage() {
         setConfirmConfig((prev) => ({ ...prev, isOpen: false }));
         setPayingId(sub.id);
         try {
-          await api.post(`/subscriptions/${sub.id}/pay`, { targetWalletId: sub.walletId });
+          await api.post(`/subscriptions/${sub.id}/pay`, {
+            targetWalletId: sub.walletId,
+            tzOffset: new Date().getTimezoneOffset(),
+          });
           fetchSubscriptions();
         } catch (err: any) {
           setConfirmConfig({
@@ -224,9 +229,9 @@ export default function SubscriptionsPage() {
       ) : (
         <div className="space-y-3">
           {subscriptions.map((sub) => {
-            const todayDay = new Date().getDate();
-            const daysLeft = sub.dueDate - todayDay;
-            const isDueSoon = !sub.isPaidThisMonth && daysLeft >= 0 && daysLeft <= (sub.reminderDays || 3);
+            const reminderDays = sub.reminderDays || 3;
+            const daysLeft = getDaysUntilDueDate(sub.dueDate, reminderDays);
+            const isDueSoon = !sub.isPaidThisMonth && daysLeft >= 0 && daysLeft <= reminderDays;
             const isPaid = sub.isPaidThisMonth;
             const catColor = sub.category?.color || '#4f46e5';
 

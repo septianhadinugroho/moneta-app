@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { X, ArrowRightLeft, Wallet as WalletIcon, Calendar, FileText, AlertCircle, Check, Building2, Smartphone, Radio, Banknote, ArrowRight } from 'lucide-react';
 import api from '@/lib/api';
-import { formatRupiah } from '@/lib/utils';
+import { combineLocalDateWithTime, formatLocalDateInput, formatRupiah } from '@/lib/utils';
 import CustomDropdown from '@/components/ui/CustomDropdown';
 
 interface TransferModalProps {
@@ -28,7 +28,7 @@ export default function TransferModal({ isOpen, onClose, wallets, onSuccess }: T
   const [destinationWalletId, setDestinationWalletId] = useState<string>('');
   const [amount, setAmount] = useState<string>('');
   const [description, setDescription] = useState<string>('');
-  const [date, setDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState<string>(formatLocalDateInput());
   
   const [isSourceOpen, setIsSourceOpen] = useState(false);
   const [isDestOpen, setIsDestOpen] = useState(false);
@@ -83,24 +83,13 @@ export default function TransferModal({ isOpen, onClose, wallets, onSuccess }: T
 
     setLoading(true);
     try {
-      const now = new Date();
-      const [year, month, day] = date.split('-').map(Number);
-      const combinedDate = new Date(
-        year,
-        month - 1,
-        day,
-        now.getHours(),
-        now.getMinutes(),
-        now.getSeconds()
-      );
-
       await api.post('/transactions', {
         walletId: Number(sourceWalletId),
         destinationWalletId: Number(destinationWalletId),
         amount: numericAmount,
         type: 'TRANSFER',
         description: description.trim() || 'Transfer Antar Dompet',
-        date: combinedDate.toISOString(),
+        date: combineLocalDateWithTime(date),
       });
 
       setAmount('');

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
+import { combineLocalDateWithTime, formatLocalDateInput } from '@/lib/utils';
 import { X, Calendar, DollarSign, Wallet, Tag, Building2, Smartphone, Radio, Banknote, ArrowRightLeft } from 'lucide-react';
 import CustomDropdown from '@/components/ui/CustomDropdown';
 
@@ -11,32 +12,6 @@ interface EditTransactionModalProps {
   transaction: any;
   onSuccess?: () => void;
 }
-
-const formatDateString = (dateInput?: string | Date) => {
-  const d = dateInput ? new Date(dateInput) : new Date();
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
-
-const getCombinedDateTime = (selectedDateStr: string) => {
-  const now = new Date();
-  if (!selectedDateStr) return now.toISOString();
-
-  const [year, month, day] = selectedDateStr.split('-').map(Number);
-  const combinedDate = new Date(
-    year,
-    month - 1,
-    day,
-    now.getHours(),
-    now.getMinutes(),
-    now.getSeconds(),
-    now.getMilliseconds()
-  );
-
-  return combinedDate.toISOString();
-};
 
 const getWalletTypeBadge = (type?: string) => {
   switch (String(type || '').toUpperCase()) {
@@ -60,7 +35,7 @@ export default function EditTransactionModal({
   const [categoryId, setCategoryId] = useState('');
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
-  const [date, setDate] = useState(formatDateString());
+  const [date, setDate] = useState(formatLocalDateInput());
 
   const [isWalletOpen, setIsWalletOpen] = useState(false);
   const [isDestWalletOpen, setIsDestWalletOpen] = useState(false);
@@ -79,7 +54,7 @@ export default function EditTransactionModal({
       setCategoryId(String(transaction.categoryId || transaction.category?.id || ''));
       setAmount(String(transaction.amount || ''));
       setDescription(transaction.description || transaction.notes || '');
-      setDate(formatDateString(transaction.date || transaction.createdAt));
+      setDate(formatLocalDateInput(transaction.date || transaction.createdAt));
 
       const fetchModalData = async () => {
         try {
@@ -127,7 +102,7 @@ export default function EditTransactionModal({
         type,
         description,
         notes: description,
-        date: getCombinedDateTime(date),
+        date: combineLocalDateWithTime(date, transaction.date || transaction.createdAt),
       });
 
       if (onSuccess) onSuccess();

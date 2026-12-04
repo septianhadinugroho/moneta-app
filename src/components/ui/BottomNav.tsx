@@ -10,7 +10,7 @@ export default function BottomNav({ onOpenTxModal }: { onOpenTxModal?: () => voi
   return (
     <nav 
       aria-label="Navigasi Utama"
-      className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-30 px-2 py-2 shadow-lg font-sans transition-colors duration-200"
+      className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-30 px-2 py-2 shadow-lg font-sans transition-colors duration-200"
     >
       <div className="grid grid-cols-5 items-center justify-items-center">
         {/* 1. Dasbor */}

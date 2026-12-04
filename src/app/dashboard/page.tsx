@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import api from '@/lib/api';
+import { onDashboardRefresh } from '@/lib/refreshBus';
 import SummaryCards from '@/components/cards/SummaryCards';
 import RecentTx from '@/components/cards/RecentTx';
 import BudgetWarningBanner from '@/components/ui/BudgetWarningBanner';
@@ -87,6 +88,7 @@ export default function DashboardPage() {
     );
 
     fetchDashboardData();
+    return onDashboardRefresh(fetchDashboardData);
   }, []);
 
   if (loading) {

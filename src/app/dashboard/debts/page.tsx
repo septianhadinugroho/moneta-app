@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import api from '@/lib/api';
 import { formatRupiah } from '@/lib/utils';
+import { onDashboardRefresh } from '@/lib/refreshBus';
 import DebtModal from '@/components/modals/DebtModal';
 import PayDebtModal from '@/components/modals/PayDebtModal';
 import ConfirmModal from '@/components/modals/ConfirmModal';
@@ -90,6 +91,7 @@ export default function DebtsPage() {
 
   useEffect(() => {
     fetchDebts();
+    return onDashboardRefresh(fetchDebts);
   }, []);
 
   const activeDebts = useMemo(() => {

@@ -63,6 +63,7 @@ export default function ForgotPasswordForm({ onSuccessReset, onError }: ForgotPa
     setLoading(true);
     try {
       await api.post('/auth/reset-password', {
+        email,
         token: resetToken || otpCode,
         newPassword: password,
         confirmNewPassword: confirmPassword,

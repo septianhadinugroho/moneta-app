@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { generateTransactionsPdf } from '@/lib/exportPdf';
 import { formatRupiah } from '@/lib/utils';
+import { onDashboardRefresh } from '@/lib/refreshBus';
 import CustomDropdown from '@/components/ui/CustomDropdown';
 
 const getWalletTypeBadge = (type?: string) => {
@@ -54,7 +55,7 @@ export default function ExportPage() {
   const [user, setUser] = useState<any>(null);
   const [wallets, setWallets] = useState<any[]>([]);
   const [transactions, setTransactions] = useState<any[]>([]);
-  const [allUserTransactions, setAllUserTransactions] = useState<any[]>([]);
+  const [availableYears, setAvailableYears] = useState<number[]>([currentYear]);
   const [loading, setLoading] = useState(true);
   
   const [sendingEmail, setSendingEmail] = useState(false);
@@ -63,15 +64,18 @@ export default function ExportPage() {
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const [userRes, walletRes, allTxRes] = await Promise.all([
+        const [userRes, walletRes, statsRes] = await Promise.all([
           api.get('/users/me'),
           api.get('/wallets'),
-          api.get('/transactions', { params: { limit: 1000 } }),
+          api.get('/dashboard/stats', { params: { month: selectedMonth, year: selectedYear } }),
         ]);
         
         if (userRes) setUser(userRes.data?.data || userRes.data);
         setWallets(walletRes.data?.data || []);
-        setAllUserTransactions(allTxRes.data?.data || []);
+        const years = statsRes.data?.data?.availableYears;
+        if (Array.isArray(years) && years.length > 0) {
+          setAvailableYears(years);
+        }
       } catch (err) {
         console.error('Gagal mengambil data awal:', err);
       }
@@ -80,18 +84,9 @@ export default function ExportPage() {
   }, []);
 
   const dynamicYears = useMemo(() => {
-    const yearsSet = new Set<number>();
-    yearsSet.add(currentYear);
-
-    allUserTransactions.forEach((tx) => {
-      if (tx.date || tx.createdAt) {
-        const y = new Date(tx.date || tx.createdAt).getFullYear();
-        if (!isNaN(y)) yearsSet.add(y);
-      }
-    });
-
+    const yearsSet = new Set<number>([currentYear, ...availableYears]);
     return Array.from(yearsSet).sort((a, b) => b - a);
-  }, [allUserTransactions, currentYear]);
+  }, [availableYears, currentYear]);
 
   const yearOptions = useMemo(() => {
     return dynamicYears.map((year) => ({
@@ -143,11 +138,15 @@ export default function ExportPage() {
 
   useEffect(() => {
     fetchFilteredTransactions();
+    return onDashboardRefresh(fetchFilteredTransactions);
   }, [selectedMonth, selectedYear]);
 
   const finalTransactions = useMemo(() => {
     return transactions.filter((tx) => {
-      const matchWallet = selectedWalletId === 'ALL' || String(tx.walletId) === String(selectedWalletId);
+      const matchWallet =
+        selectedWalletId === 'ALL' ||
+        String(tx.walletId) === String(selectedWalletId) ||
+        String(tx.destinationWalletId) === String(selectedWalletId);
       const matchType = selectedType === 'ALL' || tx.type === selectedType;
       return matchWallet && matchType;
     });

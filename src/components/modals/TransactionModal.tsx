@@ -3,6 +3,11 @@
 import { useState, useEffect } from 'react';
 import { X, DollarSign, Wallet, Building2, Smartphone, Radio, Banknote, Sparkles, Loader2, AlertCircle } from 'lucide-react';
 import api from '@/lib/api';
+import {
+  combineLocalDateWithTime,
+  formatLocalDateInput,
+  getYesterdayLocalDateInput,
+} from '@/lib/utils';
 import CustomDropdown from '@/components/ui/CustomDropdown';
 import QuickAmountChips from './transaction-fields/QuickAmountChips';
 import CategoryGridSelector from './transaction-fields/CategoryGridSelector';
@@ -17,23 +22,8 @@ interface TransactionModalProps {
   wallets?: any[];
 }
 
-const getTodayString = () => {
-  const today = new Date();
-  return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-};
-
-const getYesterdayString = () => {
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  return `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
-};
-
-const getCombinedDateTime = (selectedDateStr: string) => {
-  const now = new Date();
-  if (!selectedDateStr) return now.toISOString();
-  const [year, month, day] = selectedDateStr.split('-').map(Number);
-  return new Date(year, month - 1, day, now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds()).toISOString();
-};
+const getTodayString = () => formatLocalDateInput();
+const getYesterdayString = () => getYesterdayLocalDateInput();
 
 const getWalletTypeBadge = (type?: string) => {
   switch (String(type || '').toUpperCase()) {
@@ -123,7 +113,9 @@ export default function TransactionModal({
       setCategoryId(transactionToEdit.categoryId?.toString() || '');
       setNotes(transactionToEdit.notes || transactionToEdit.description || '');
       
-      const txDateStr = transactionToEdit.date ? transactionToEdit.date.split('T')[0] : getTodayString();
+      const txDateStr = transactionToEdit.date
+        ? formatLocalDateInput(transactionToEdit.date)
+        : getTodayString();
       setDate(txDateStr);
       if (txDateStr === getTodayString()) setDateType('today');
       else if (txDateStr === getYesterdayString()) setDateType('yesterday');
@@ -146,7 +138,10 @@ export default function TransactionModal({
     const timer2 = setTimeout(() => setAiLoadingText('Mencocokkan...'), 3500);
 
     try {
-      const res = await api.post('/transactions/parse-ai', { text: aiPrompt });
+      const res = await api.post('/transactions/parse-ai', {
+        text: aiPrompt,
+        tzOffset: new Date().getTimezoneOffset(),
+      });
       const parsed = res.data.data;
 
       if (parsed.type) setType(parsed.type);
@@ -218,7 +213,8 @@ export default function TransactionModal({
         categoryId: Number(categoryId),
         notes,
         description: notes,
-        date: getCombinedDateTime(date),
+        date: combineLocalDateWithTime(date, transactionToEdit?.date),
+        tzOffset: new Date().getTimezoneOffset(),
       };
 
       if (transactionToEdit) await api.put(`/transactions/${transactionToEdit.id}`, payload);

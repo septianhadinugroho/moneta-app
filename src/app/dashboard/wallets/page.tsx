@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from 'react';
 import api from '@/lib/api';
 import { formatRupiah } from '@/lib/utils';
+import { onDashboardRefresh } from '@/lib/refreshBus';
 import {
   Wallet,
   Plus,
@@ -54,6 +55,7 @@ export default function WalletsPage() {
 
   useEffect(() => {
     fetchWallets();
+    return onDashboardRefresh(fetchWallets);
   }, []);
 
   // FUNGSI MENDETEKSI KARTU YANG SEDANG AKTIF DI TENGAH LAYAR
