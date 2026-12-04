@@ -6,6 +6,18 @@ import { LayoutDashboard, History, Plus, Wallet, LayoutGrid } from 'lucide-react
 
 export default function BottomNav({ onOpenTxModal }: { onOpenTxModal?: () => void }) {
   const pathname = usePathname();
+  const isFeatureSubRoute = [
+    '/dashboard/menu',
+    '/dashboard/stats',
+    '/dashboard/subscriptions',
+    '/dashboard/debts',
+    '/dashboard/goals',
+    '/dashboard/budgets',
+    '/dashboard/categories',
+    '/dashboard/export',
+    '/dashboard/notifications',
+    '/dashboard/profile',
+  ].some((route) => pathname.startsWith(route));
 
   return (
     <nav 
@@ -69,7 +81,7 @@ export default function BottomNav({ onOpenTxModal }: { onOpenTxModal?: () => voi
         <Link
           href="/dashboard/menu"
           className={`flex flex-col items-center space-y-1 transition ${
-            pathname.startsWith('/dashboard/menu')
+            isFeatureSubRoute
               ? 'text-emerald-600 dark:text-emerald-400 font-black'
               : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-semibold'
           }`}

@@ -2,10 +2,13 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { Bell } from 'lucide-react';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 
 export default function Header() {
+  const pathname = usePathname();
   const [user, setUser] = useState<any>(null);
   const [imgError, setImgError] = useState(false);
 
@@ -41,6 +44,19 @@ export default function Header() {
 
         {/* UTILITY ACTIONS */}
         <div className="flex items-center space-x-2">
+          <Link
+            href="/dashboard/notifications"
+            aria-label="Pengaturan Notifikasi"
+            title="Pengaturan Notifikasi"
+            className={`p-2 rounded-xl transition-all active:scale-95 border shadow-xs ${
+              pathname === '/dashboard/notifications'
+                ? 'bg-emerald-600 text-white border-emerald-600'
+                : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+            }`}
+          >
+            <Bell className="w-4 h-4 stroke-[2.3]" />
+          </Link>
+
           <ThemeToggle />
 
           <Link 
@@ -52,13 +68,13 @@ export default function Header() {
               <Image
                 src={avatarUrl}
                 alt={user?.name || 'User Avatar'}
-                width={28}
-                height={28}
+                width={32}
+                height={32}
                 onError={() => setImgError(true)}
-                className="w-7 h-7 rounded-full border border-slate-300 dark:border-slate-700 object-cover"
+                className="w-8 h-8 rounded-full border border-slate-300 dark:border-slate-700 object-cover"
               />
             ) : (
-              <div className="w-7 h-7 rounded-full bg-emerald-700 text-white font-black text-xs flex items-center justify-center shadow-xs">
+              <div className="w-8 h-8 rounded-full bg-emerald-700 text-white font-black text-xs flex items-center justify-center shadow-xs">
                 {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
               </div>
             )}

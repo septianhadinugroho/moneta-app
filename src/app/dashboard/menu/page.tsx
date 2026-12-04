@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Settings, ChevronRight, LogOut, Download, Smartphone, Code2 } from 'lucide-react';
+import { BellRing, Settings, ChevronRight, LogOut, Download, Smartphone, Code2 } from 'lucide-react';
 import UserCard from '@/components/profile/UserCard';
 import MenuNavigation from '@/components/profile/MenuNavigation';
 
@@ -96,33 +96,45 @@ export default function MenuHubPage() {
       {/* CARD USER */}
       <UserCard user={user} isGoogleUser={isGoogleUser} />
 
-      {/* FITUR FINANSIAL */}
-      <div className="space-y-2">
-        <p className="text-xs font-black text-slate-400 dark:text-slate-300 uppercase tracking-wider px-1">
-          Fitur Finansial
-        </p>
-        <MenuNavigation user={user} />
-      </div>
+      {/* FITUR FINANSIAL TERORGANISIR */}
+      <MenuNavigation user={user} />
 
-      {/* PENGATURAN AKUN, INSTAL PWA & LOGOUT */}
-      <div className="space-y-2 pt-2">
-        <p className="text-xs font-black text-slate-400 dark:text-slate-300 uppercase tracking-wider px-1">
-          Pengaturan & Keamanan
+      {/* PENGATURAN, NOTIFIKASI & KEAMANAN */}
+      <div className="space-y-1.5 pt-1">
+        <p className="text-[11px] font-black text-slate-400 dark:text-slate-300 uppercase tracking-wider px-1">
+          Pengaturan & Akun
         </p>
 
-        <div className="space-y-2">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl divide-y divide-slate-100 dark:divide-slate-800/80 shadow-2xs overflow-hidden">
+          {/* NOTIFIKASI & PENGINGAT */}
+          <Link
+            href="/dashboard/notifications"
+            className="flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition group"
+          >
+            <div className="flex items-center space-x-3">
+              <div className="p-2 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 rounded-xl">
+                <BellRing className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="text-xs font-extrabold text-slate-900 dark:text-white">Notifikasi & Pengingat</p>
+                <p className="text-[10px] text-slate-400 dark:text-slate-300 font-medium">Push notif transaksi, anggaran & tagihan</p>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-slate-400 dark:text-slate-300 group-hover:translate-x-0.5 transition-transform" />
+          </Link>
+
           {/* EDIT PROFIL & KATA SANDI */}
           <Link
             href="/dashboard/profile"
-            className="flex items-center justify-between p-3.5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/80 transition shadow-2xs group"
+            className="flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition group"
           >
             <div className="flex items-center space-x-3">
               <div className="p-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl">
                 <Settings className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-extrabold text-slate-900 dark:text-white">Edit Profil & Kata Sandi</p>
-                <p className="text-[10px] text-slate-400 dark:text-slate-300 font-medium">Ubah nama, email, dan password</p>
+                <p className="text-xs font-extrabold text-slate-900 dark:text-white">Profil & Keamanan</p>
+                <p className="text-[10px] text-slate-400 dark:text-slate-300 font-medium">Ubah nama, email, kata sandi & hapus akun</p>
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-slate-400 dark:text-slate-300 group-hover:translate-x-0.5 transition-transform" />
@@ -133,7 +145,7 @@ export default function MenuHubPage() {
             <button
               type="button"
               onClick={handleInstallPWA}
-              className="w-full flex items-center justify-between p-3.5 bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-800/40 rounded-2xl hover:bg-emerald-100/60 dark:hover:bg-emerald-950/40 transition text-left group cursor-pointer"
+              className="w-full flex items-center justify-between p-3.5 bg-emerald-50/40 dark:bg-emerald-950/20 hover:bg-emerald-100/50 dark:hover:bg-emerald-950/40 transition text-left group cursor-pointer"
             >
               <div className="flex items-center space-x-3">
                 <div className="p-2 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 rounded-xl">
@@ -152,25 +164,25 @@ export default function MenuHubPage() {
               <Download className="w-4 h-4 text-emerald-600 dark:text-emerald-400 group-hover:translate-y-0.5 transition-transform" />
             </button>
           )}
-
-          {/* TOMBOL LOGOUT */}
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="w-full flex items-center justify-between p-3.5 bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/60 dark:border-rose-900/40 rounded-2xl hover:bg-rose-100/60 dark:hover:bg-rose-950/40 transition text-left group cursor-pointer"
-          >
-            <div className="flex items-center space-x-3">
-              <div className="p-2 bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400 rounded-xl">
-                <LogOut className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="text-xs font-extrabold text-rose-600 dark:text-rose-400">Keluar Akun</p>
-                <p className="text-[10px] text-rose-400 dark:text-rose-500/80 font-medium">Selesaikan sesi dan keluar dari aplikasi</p>
-              </div>
-            </div>
-            <ChevronRight className="w-4 h-4 text-rose-400 dark:text-rose-500 group-hover:translate-x-0.5 transition-transform" />
-          </button>
         </div>
+
+        {/* TOMBOL LOGOUT */}
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="w-full flex items-center justify-between p-3.5 bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/60 dark:border-rose-900/40 rounded-2xl hover:bg-rose-100/60 dark:hover:bg-rose-950/40 transition text-left group cursor-pointer"
+        >
+          <div className="flex items-center space-x-3">
+            <div className="p-2 bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400 rounded-xl">
+              <LogOut className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs font-extrabold text-rose-600 dark:text-rose-400">Keluar Akun</p>
+              <p className="text-[10px] text-rose-400 dark:text-rose-500/80 font-medium">Selesaikan sesi dan keluar dari aplikasi</p>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-rose-400 dark:text-rose-500 group-hover:translate-x-0.5 transition-transform" />
+        </button>
       </div>
 
       {/* FOOTER INFORMASI VERSI & KONTAK DEVELOPER */}
