@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 import { Providers } from './providers';
 import PwaInstallModal from '@/components/ui/PwaInstallModal';
+import ToastViewport from '@/components/ui/ToastViewport';
 
 const inter = Inter({ 
   subsets: ['latin'],
@@ -40,6 +41,7 @@ export default function RootLayout({
         <Providers>
           {/* MOBILE FRAME CONTAINER (Terkunci Mobile-Only di Desktop) */}
           <div className="w-full max-w-[430px] min-h-dvh bg-slate-50 dark:bg-slate-950 relative shadow-2xl border-x border-slate-200 dark:border-slate-800 transition-colors duration-200 flex flex-col">
+            <ToastViewport />
             {children}
             <PwaInstallModal />
           </div>

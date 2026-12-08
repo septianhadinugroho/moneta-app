@@ -23,6 +23,7 @@ import {
 import { generateTransactionsPdf } from '@/lib/exportPdf';
 import { formatRupiah } from '@/lib/utils';
 import { onDashboardRefresh } from '@/lib/refreshBus';
+import { toast } from '@/lib/toast';
 import CustomDropdown from '@/components/ui/CustomDropdown';
 
 const getWalletTypeBadge = (type?: string) => {
@@ -174,53 +175,62 @@ export default function ExportPage() {
   };
 
   const handleExportExcel = async () => {
-    if (finalTransactions.length === 0) return alert('Tidak ada data transaksi untuk diekspor');
+    if (finalTransactions.length === 0) {
+      toast.error('Tidak ada data transaksi untuk diekspor');
+      return;
+    }
 
-    // Load library XLSX secara dinamis HANYA saat tombol diklik
-    const XLSX = await import('xlsx');
+    const writeXlsxFile = (await import('write-excel-file/browser')).default;
 
-    const formattedRows = [
-      ['MONETA FINANCIAL REPORT'],
-      [`Periode: ${MONTH_NAMES[selectedMonth - 1]} ${selectedYear}`],
-      [`Pemilik: ${user?.name || 'Pengguna Moneta'} (${user?.email || '-'})`],
+    const rows: any[][] = [
+      [{ value: 'MONETA FINANCIAL REPORT', fontWeight: 'bold' }],
+      [{ value: `Periode: ${MONTH_NAMES[selectedMonth - 1]} ${selectedYear}` }],
+      [{ value: `Pemilik: ${user?.name || 'Pengguna Moneta'} (${user?.email || '-'})` }],
       [],
-      ['RINGKASAN KEUANGAN'],
-      ['Total Pemasukan:', summary.income],
-      ['Total Pengeluaran:', summary.expense],
-      ['Arus Kas Bersih:', summary.net],
+      [{ value: 'RINGKASAN KEUANGAN', fontWeight: 'bold' }],
+      [{ value: 'Total Pemasukan:' }, { value: summary.income, type: Number, format: '#,##0' }],
+      [{ value: 'Total Pengeluaran:' }, { value: summary.expense, type: Number, format: '#,##0' }],
+      [{ value: 'Arus Kas Bersih:' }, { value: summary.net, type: Number, format: '#,##0' }],
       [],
-      ['No', 'Tanggal', 'Deskripsi / Catatan', 'Kategori', 'Dompet', 'Tipe Mutasi', 'Nominal (Rp)'],
+      [
+        { value: 'No', fontWeight: 'bold' },
+        { value: 'Tanggal', fontWeight: 'bold' },
+        { value: 'Deskripsi / Catatan', fontWeight: 'bold' },
+        { value: 'Kategori', fontWeight: 'bold' },
+        { value: 'Dompet', fontWeight: 'bold' },
+        { value: 'Tipe Mutasi', fontWeight: 'bold' },
+        { value: 'Nominal (Rp)', fontWeight: 'bold' },
+      ],
     ];
 
     finalTransactions.forEach((tx, idx) => {
-      formattedRows.push([
-        idx + 1,
-        new Date(tx.date || tx.createdAt).toLocaleDateString('id-ID'),
-        tx.description || tx.notes || '-',
-        tx.category?.name || 'Umum',
-        tx.wallet?.name || 'Dompet',
-        tx.type === 'INCOME' ? 'PEMASUKAN' : tx.type === 'EXPENSE' ? 'PENGELUARAN' : 'TRANSFER',
-        Number(tx.amount || 0),
+      rows.push([
+        { value: idx + 1, type: Number },
+        { value: new Date(tx.date || tx.createdAt).toLocaleDateString('id-ID'), type: String },
+        { value: tx.description || tx.notes || '-', type: String },
+        { value: tx.category?.name || 'Umum', type: String },
+        { value: tx.wallet?.name || 'Dompet', type: String },
+        {
+          value: tx.type === 'INCOME' ? 'PEMASUKAN' : tx.type === 'EXPENSE' ? 'PENGELUARAN' : 'TRANSFER',
+          type: String,
+        },
+        { value: Number(tx.amount || 0), type: Number, format: '#,##0' },
       ]);
     });
 
-    const worksheet = XLSX.utils.aoa_to_sheet(formattedRows);
-
-    worksheet['!cols'] = [
-      { wch: 6 },
-      { wch: 14 },
-      { wch: 32 },
-      { wch: 20 },
-      { wch: 20 },
-      { wch: 16 },
-      { wch: 20 },
-    ];
-
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Laporan Mutasi');
-
     const fileName = `Moneta_Laporan_${MONTH_NAMES[selectedMonth - 1]}_${selectedYear}.xlsx`;
-    XLSX.writeFile(workbook, fileName);
+    await writeXlsxFile(rows, {
+      columns: [
+        { width: 6 },
+        { width: 14 },
+        { width: 32 },
+        { width: 20 },
+        { width: 20 },
+        { width: 16 },
+        { width: 20 },
+      ],
+      sheet: 'Laporan Mutasi',
+    }).toFile(fileName);
   };
 
   const handleSendEmail = async () => {
@@ -252,7 +262,7 @@ export default function ExportPage() {
 
       setEmailSentSuccess(true);
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Gagal mengirim laporan ke email');
+      toast.error(err.response?.data?.message || 'Gagal mengirim laporan ke email');
     } finally {
       setSendingEmail(false);
     }

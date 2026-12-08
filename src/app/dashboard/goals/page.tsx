@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import api from '@/lib/api';
 import { formatRupiah } from '@/lib/utils';
 import { onDashboardRefresh } from '@/lib/refreshBus';
+import { toast } from '@/lib/toast';
 import { Target, Plus, Edit2, Trash2, Calendar, Wallet as WalletIcon, CheckCircle2 } from 'lucide-react';
 import GoalModal from '@/components/modals/GoalModal';
 import ConfirmModal from '@/components/modals/ConfirmModal';
@@ -56,7 +57,7 @@ export default function GoalsPage() {
       setIsDeleteModalOpen(false);
       setGoalToDelete(null);
     } catch (err) {
-      alert('Gagal menghapus impian');
+      toast.error('Gagal menghapus impian');
     } finally {
       setDeleteLoading(false);
     }

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { BellRing, Settings, ChevronRight, LogOut, Download, Smartphone, Code2 } from 'lucide-react';
 import UserCard from '@/components/profile/UserCard';
 import MenuNavigation from '@/components/profile/MenuNavigation';
+import { toast } from '@/lib/toast';
 
 // Custom SVG Component untuk Instagram
 function InstagramIcon({ className }: { className?: string }) {
@@ -72,7 +73,7 @@ export default function MenuHubPage() {
 
   const handleInstallPWA = async () => {
     if (!deferredPrompt) {
-      alert('Aplikasi Moneta sudah terpasang atau browser Anda tidak mendukung instalasi otomatis.');
+      toast.info('Aplikasi Moneta sudah terpasang atau browser Anda tidak mendukung instalasi otomatis.');
       return;
     }
 

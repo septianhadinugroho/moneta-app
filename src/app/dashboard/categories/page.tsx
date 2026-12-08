@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
 import { formatRupiah } from '@/lib/utils';
+import { toast } from '@/lib/toast';
 import { Tag, Plus, Edit2, Trash2, ArrowDownLeft, ArrowUpRight, AlertTriangle, X } from 'lucide-react';
 import CategoryModal from '@/components/modals/CategoryModal';
 import CategoryIcon from '@/components/ui/CategoryIcon';
@@ -81,7 +82,7 @@ export default function CategoriesPage() {
       setRelatedTransactions([]);
       fetchCategories();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Gagal menghapus kategori');
+      toast.error(err.response?.data?.message || 'Gagal menghapus kategori');
     } finally {
       setIsDeleting(false);
     }

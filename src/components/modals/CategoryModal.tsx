@@ -5,6 +5,7 @@ import { X, Tag, Search } from 'lucide-react';
 import api from '@/lib/api';
 import ColorPicker from '@/components/ui/ColorPicker';
 import CategoryIcon, { ICON_GROUPS, ICON_TAGS } from '@/components/ui/CategoryIcon';
+import { toast } from '@/lib/toast';
 
 interface CategoryModalProps {
   isOpen: boolean;
@@ -71,7 +72,7 @@ export default function CategoryModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return alert('Nama kategori wajib diisi');
+    if (!name.trim()) return toast.error('Nama kategori wajib diisi');
 
     setLoading(true);
     try {
@@ -86,7 +87,7 @@ export default function CategoryModal({
       onSuccess(createdOrUpdatedCategory);
       onClose();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Gagal menyimpan kategori');
+      toast.error(err.response?.data?.message || 'Gagal menyimpan kategori');
     } finally {
       setLoading(false);
     }

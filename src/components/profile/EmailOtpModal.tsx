@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import api from '@/lib/api';
 import { Mail } from 'lucide-react';
+import { toast } from '@/lib/toast';
 
 interface EmailOtpModalProps {
   isOpen: boolean;
@@ -30,7 +31,7 @@ export default function EmailOtpModal({ isOpen, onClose, pendingEmail, onSuccess
       onSuccess(res.data.data);
       onClose();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Verifikasi email gagal');
+      toast.error(err.response?.data?.message || 'Verifikasi email gagal');
     } finally {
       setLoading(false);
     }

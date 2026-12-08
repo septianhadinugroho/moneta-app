@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { combineLocalDateWithTime, formatLocalDateInput } from '@/lib/utils';
+import { toast } from '@/lib/toast';
 import { X, Calendar, DollarSign, Wallet, Tag, Building2, Smartphone, Radio, Banknote, ArrowRightLeft } from 'lucide-react';
 import CustomDropdown from '@/components/ui/CustomDropdown';
 
@@ -87,10 +88,10 @@ export default function EditTransactionModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!walletId) return alert('Pilih dompet terlebih dahulu');
-    if (type === 'TRANSFER' && !destinationWalletId) return alert('Pilih dompet tujuan transfer');
-    if (type === 'TRANSFER' && walletId === destinationWalletId) return alert('Dompet asal dan tujuan tidak boleh sama');
-    if (!amount || parseFloat(amount) <= 0) return alert('Nominal harus lebih dari 0');
+    if (!walletId) return toast.error('Pilih dompet terlebih dahulu');
+    if (type === 'TRANSFER' && !destinationWalletId) return toast.error('Pilih dompet tujuan transfer');
+    if (type === 'TRANSFER' && walletId === destinationWalletId) return toast.error('Dompet asal dan tujuan tidak boleh sama');
+    if (!amount || parseFloat(amount) <= 0) return toast.error('Nominal harus lebih dari 0');
 
     setLoading(true);
     try {
@@ -108,7 +109,7 @@ export default function EditTransactionModal({
       if (onSuccess) onSuccess();
       onClose();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Gagal memperbarui transaksi');
+      toast.error(err.response?.data?.message || 'Gagal memperbarui transaksi');
     } finally {
       setLoading(false);
     }

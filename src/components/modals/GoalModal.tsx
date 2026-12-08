@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { X, Target, Calendar, Wallet as WalletIcon } from 'lucide-react';
 import api from '@/lib/api';
 import CustomDropdown from '@/components/ui/CustomDropdown';
+import { toast } from '@/lib/toast';
 
 interface GoalModalProps {
   isOpen: boolean;
@@ -45,7 +46,7 @@ export default function GoalModal({ isOpen, onClose, goalToEdit, wallets, onSucc
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !targetAmount) return alert('Lengkapi data impian');
+    if (!name.trim() || !targetAmount) return toast.error('Lengkapi data impian');
 
     setLoading(true);
     try {
@@ -64,7 +65,7 @@ export default function GoalModal({ isOpen, onClose, goalToEdit, wallets, onSucc
       onSuccess();
       onClose();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Gagal menyimpan impian');
+      toast.error(err.response?.data?.message || 'Gagal menyimpan impian');
     } finally {
       setLoading(false);
     }

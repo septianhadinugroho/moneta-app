@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { X, Wallet, CreditCard, Landmark, Banknote, Nfc } from 'lucide-react';
 import api from '@/lib/api';
 import ColorPicker from '@/components/ui/ColorPicker';
+import { toast } from '@/lib/toast';
 
 interface WalletModalProps {
   isOpen: boolean;
@@ -49,7 +50,7 @@ export default function WalletModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return alert('Nama dompet wajib diisi');
+    if (!name.trim()) return toast.error('Nama dompet wajib diisi');
 
     setLoading(true);
     try {
@@ -71,7 +72,7 @@ export default function WalletModal({
       onSuccess();
       onClose();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Gagal menyimpan dompet');
+      toast.error(err.response?.data?.message || 'Gagal menyimpan dompet');
     } finally {
       setLoading(false);
     }

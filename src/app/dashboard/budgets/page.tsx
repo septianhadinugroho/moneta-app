@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import api from '@/lib/api';
 import { formatRupiah } from '@/lib/utils';
 import { onDashboardRefresh } from '@/lib/refreshBus';
+import { toast } from '@/lib/toast';
 import { Target, Plus, Edit2, Trash2, AlertCircle, AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react';
 import CategoryIcon from '@/components/ui/CategoryIcon';
 import BudgetModal from '@/components/modals/BudgetModal';
@@ -69,7 +70,7 @@ export default function BudgetsPage() {
       setIsDeleteModalOpen(false);
       setBudgetToDelete(null);
     } catch (err) {
-      alert('Gagal menghapus anggaran');
+      toast.error('Gagal menghapus anggaran');
     } finally {
       setDeleteLoading(false);
     }

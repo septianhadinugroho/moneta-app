@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import ConfirmModal from '@/components/modals/ConfirmModal';
+import { toast } from '@/lib/toast';
 import { Trash2 } from 'lucide-react';
 
 export default function DangerZone() {
@@ -18,7 +19,7 @@ export default function DangerZone() {
       localStorage.clear();
       router.push('/');
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Gagal menghapus akun');
+      toast.error(err.response?.data?.message || 'Gagal menghapus akun');
       setLoading(false);
       setShowDeleteModal(false);
     }

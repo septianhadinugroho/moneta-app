@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from 'react';
 import api from '@/lib/api';
 import { formatRupiah } from '@/lib/utils';
 import { onDashboardRefresh } from '@/lib/refreshBus';
+import { toast } from '@/lib/toast';
 import {
   Wallet,
   Plus,
@@ -117,7 +118,7 @@ export default function WalletsPage() {
       setRelatedTransactions([]);
       fetchWallets();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Gagal menghapus dompet');
+      toast.error(err.response?.data?.message || 'Gagal menghapus dompet');
     } finally {
       setIsDeleting(false);
     }

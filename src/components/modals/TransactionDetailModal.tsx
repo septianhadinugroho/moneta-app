@@ -5,6 +5,7 @@ import { formatRupiah } from '@/lib/utils';
 import { X, Trash2, Wallet, Tag, Calendar, Clock, Edit2, ArrowDownRight, Info } from 'lucide-react';
 import api from '@/lib/api';
 import ConfirmModal from '@/components/modals/ConfirmModal';
+import { toast } from '@/lib/toast';
 
 interface TransactionDetailModalProps {
   isOpen: boolean;
@@ -46,7 +47,7 @@ export default function TransactionDetailModal({
       onClose();
       if (onSuccess) onSuccess();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Gagal menghapus transaksi');
+      toast.error(err.response?.data?.message || 'Gagal menghapus transaksi');
     } finally {
       setLoading(false);
     }

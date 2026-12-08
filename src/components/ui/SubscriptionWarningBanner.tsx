@@ -6,6 +6,7 @@ import { AlertTriangle, CheckCircle, Loader2, ArrowRight } from 'lucide-react';
 import api from '@/lib/api';
 import { formatRupiah, getDaysUntilDueDate } from '@/lib/utils';
 import { onDashboardRefresh } from '@/lib/refreshBus';
+import { toast } from '@/lib/toast';
 
 export default function SubscriptionWarningBanner({ onRefresh }: { onRefresh?: () => void }) {
   const [upcomingSubs, setUpcomingSubs] = useState<any[]>([]);
@@ -36,7 +37,7 @@ export default function SubscriptionWarningBanner({ onRefresh }: { onRefresh?: (
 
   const handleQuickPay = async (sub: any) => {
     if (!sub.walletId) {
-      alert('Tagihan ini belum memiliki dompet default. Silakan atur dompet di menu Tagihan.');
+      toast.info('Tagihan ini belum memiliki dompet default. Silakan atur dompet di menu Tagihan.');
       return;
     }
 
@@ -49,7 +50,7 @@ export default function SubscriptionWarningBanner({ onRefresh }: { onRefresh?: (
       fetchUpcomingSubscriptions();
       if (onRefresh) onRefresh();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Gagal memproses pembayaran');
+      toast.error(err.response?.data?.message || 'Gagal memproses pembayaran');
     } finally {
       setPayingId(null);
     }

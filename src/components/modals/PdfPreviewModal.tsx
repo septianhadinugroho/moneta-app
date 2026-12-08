@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { X, Download, FileText, Calendar, Loader2, AlertCircle, Mail, CheckCircle2 } from 'lucide-react';
 import api from '@/lib/api';
 import { generateTransactionsPdf } from '@/lib/exportPdf';
+import { toast } from '@/lib/toast';
 import CustomDropdown from '@/components/ui/CustomDropdown';
 
 interface PdfPreviewModalProps {
@@ -161,7 +162,7 @@ export default function PdfPreviewModal({ isOpen, onClose, user }: PdfPreviewMod
 
       setEmailSentSuccess(true);
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Gagal mengirim laporan ke email');
+      toast.error(err.response?.data?.message || 'Gagal mengirim laporan ke email');
     } finally {
       setSendingEmail(false);
     }
