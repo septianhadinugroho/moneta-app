@@ -29,6 +29,8 @@ import { onDashboardRefresh } from '@/lib/refreshBus';
 import DebtModal from '@/components/modals/DebtModal';
 import PayDebtModal from '@/components/modals/PayDebtModal';
 import ConfirmModal from '@/components/modals/ConfirmModal';
+import BackLink from '@/components/ui/BackLink';
+import { ListSkeleton } from '@/components/ui/Skeletons';
 
 const getWalletTypeBadge = (type?: string) => {
   switch (String(type || '').toUpperCase()) {
@@ -77,7 +79,6 @@ export default function DebtsPage() {
   });
 
   const fetchDebts = async () => {
-    setLoading(true);
     try {
       const res = await api.get('/debts');
       setDebts(res.data.data || []);
@@ -160,9 +161,12 @@ export default function DebtsPage() {
     <div className="p-3.5 sm:p-5 space-y-3.5 text-slate-900 dark:text-slate-100 transition-colors font-sans max-w-lg mx-auto">
       {/* 1. HEADER HALAMAN */}
       <div className="flex justify-between items-center bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
-        <div>
-          <h1 className="text-base font-black text-slate-900 dark:text-white">Utang & Piutang</h1>
-          <p className="text-[10px] text-slate-400 dark:text-slate-300 font-bold">Kelola Hak Piutang & Kewajiban Utang</p>
+        <div className="flex items-center gap-2.5">
+          <BackLink />
+          <div>
+            <h1 className="text-base font-black text-slate-900 dark:text-white">Utang & Piutang</h1>
+            <p className="text-[10px] text-slate-400 dark:text-slate-300 font-bold">Kelola Hak Piutang & Kewajiban Utang</p>
+          </div>
         </div>
         <button
           type="button"
@@ -298,11 +302,8 @@ export default function DebtsPage() {
       </div>
 
       {/* 6. LIST UTANG & PIUTANG (DESAIN COMPACT & CLEAN) */}
-      {loading ? (
-        <div className="py-12 flex flex-col items-center justify-center gap-2 text-slate-400">
-          <Loader2 className="w-5 h-5 animate-spin text-indigo-500" />
-          <span className="text-xs font-bold">Memuat catatan...</span>
-        </div>
+      {loading && debts.length === 0 ? (
+        <ListSkeleton count={4} />
       ) : currentList.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 text-center space-y-1.5">
           <ShieldAlert className="w-7 h-7 text-slate-400 mx-auto" />

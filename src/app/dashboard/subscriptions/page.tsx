@@ -23,6 +23,8 @@ import { onDashboardRefresh } from '@/lib/refreshBus';
 import CategoryIcon from '@/components/ui/CategoryIcon';
 import SubscriptionModal from '@/components/modals/SubscriptionModal';
 import ConfirmModal from '@/components/modals/ConfirmModal';
+import BackLink from '@/components/ui/BackLink';
+import { ListSkeleton } from '@/components/ui/Skeletons';
 
 const MONTH_NAMES_INDONESIA = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -75,7 +77,6 @@ export default function SubscriptionsPage() {
   });
 
   const fetchSubscriptions = async () => {
-    setLoading(true);
     try {
       const res = await api.get('/subscriptions');
       setSubscriptions(res.data.data || []);
@@ -169,10 +170,13 @@ export default function SubscriptionsPage() {
   return (
     <div className="p-4 sm:p-5 space-y-4 font-sans text-slate-900 dark:text-slate-100 transition-colors">
       {/* 1. HEADER HALAMAN */}
-      <div className="flex justify-between items-center bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
-        <div>
-          <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">Tagihan & Langganan</h1>
-          <p className="text-[10px] text-slate-400 dark:text-slate-300 font-bold mt-0.5">Kelola Pengeluaran Rutin Bulanan</p>
+      <div className="flex justify-between items-center bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+        <div className="flex items-center gap-2.5">
+          <BackLink />
+          <div>
+            <h1 className="text-base font-black text-slate-900 dark:text-white">Tagihan & Langganan</h1>
+            <p className="text-[10px] text-slate-400 dark:text-slate-300 font-bold mt-0.5">Kelola Pengeluaran Rutin Bulanan</p>
+          </div>
         </div>
         <button
           type="button"
@@ -213,11 +217,8 @@ export default function SubscriptionsPage() {
       </div>
 
       {/* 3. LIST TAGIHAN CLEAN LAYOUT */}
-      {loading ? (
-        <div className="py-16 flex flex-col items-center justify-center gap-2 text-slate-400">
-          <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
-          <span className="text-xs font-bold">Memuat tagihan...</span>
-        </div>
+      {loading && subscriptions.length === 0 ? (
+        <ListSkeleton count={4} />
       ) : subscriptions.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-8 text-center space-y-2">
           <ShieldAlert className="w-8 h-8 text-slate-400 mx-auto" />

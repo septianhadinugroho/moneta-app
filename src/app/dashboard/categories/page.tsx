@@ -7,6 +7,8 @@ import { toast } from '@/lib/toast';
 import { Tag, Plus, Edit2, Trash2, ArrowDownLeft, ArrowUpRight, AlertTriangle, X } from 'lucide-react';
 import CategoryModal from '@/components/modals/CategoryModal';
 import CategoryIcon from '@/components/ui/CategoryIcon';
+import BackLink from '@/components/ui/BackLink';
+import { ListSkeleton } from '@/components/ui/Skeletons';
 
 const generateDynamicColor = (index: number, total: number, isIncome: boolean) => {
   const baseHue = isIncome ? 140 : 10;
@@ -88,10 +90,10 @@ export default function CategoriesPage() {
     }
   };
 
-  if (loading) {
+  if (loading && categories.length === 0) {
     return (
-      <div className="py-12 flex justify-center items-center min-h-[40vh]">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600 dark:border-emerald-400"></div>
+      <div className="p-4 space-y-4">
+        <ListSkeleton count={5} />
       </div>
     );
   }
@@ -100,14 +102,17 @@ export default function CategoriesPage() {
     <div className="p-4 sm:p-5 space-y-4 font-sans text-slate-900 dark:text-slate-100 transition-colors">
       {/* HEADER */}
       <div className="flex justify-between items-start gap-2">
-        <div className="space-y-0.5">
-          <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-            <Tag className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-            Kelola Kategori
-          </h1>
-          <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-tight">
-            Atur pengelompokan transaksi pemasukan & pengeluaranmu
-          </p>
+        <div className="flex items-start gap-2.5">
+          <BackLink href="/dashboard/menu" />
+          <div className="space-y-0.5">
+            <h1 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+              <Tag className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+              Kelola Kategori
+            </h1>
+            <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-tight">
+              Atur pengelompokan transaksi pemasukan & pengeluaranmu
+            </p>
+          </div>
         </div>
 
         <button

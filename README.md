@@ -73,22 +73,35 @@ Moneta adalah aplikasi web pencatatan keuangan pribadi berbasis **Next.js (App R
 - Pemilihan bulan dan tahun analisis. Grafik dibuat dengan **Recharts**.
 
 ### 📄 Ekspor & Laporan
-- Filter laporan berdasarkan **bulan, tahun, dompet, dan tipe transaksi**.
+- Filter laporan berdasarkan **bulan, tahun, dompet (termasuk transfer masuk), dan tipe transaksi**.
 - **Pratinjau PDF** laporan resmi berlogo Moneta (dibuat di sisi klien dengan `jsPDF` + `jspdf-autotable`), lalu unduh.
-- **Ekspor Excel (.xlsx)** menggunakan `SheetJS (xlsx)`.
+- **Ekspor Excel (.xlsx)** menggunakan `write-excel-file`.
 - **Kirim laporan ke email** langsung dari aplikasi.
 
+### 🔔 Push Notification Real-Time (Web Push PWA)
+- Halaman khusus **Notifikasi & Pengingat** (`/dashboard/notifications`) yang dapat diakses dari ikon lonceng di Header atau menu Fitur.
+- Dukungan **Service Worker** (`public/sw.js`) untuk menerima notifikasi meski aplikasi ditutup.
+- Toggle preferensi terpisah:
+  - **Pengingat Tagihan & Jatuh Tempo Utang** (terjadwal harian dari backend).
+  - **Peringatan Anggaran** (otomatis saat mencapai 80% atau melebihi 100%).
+  - **Notif Transaksi Pemasukan & Pengeluaran** (real-time saat transaksi dicatat).
+- Tombol **Kirim Notifikasi Uji** untuk memastikan perangkat terdaftar menerima push.
+
 ### 👤 Profil & Keamanan
+- Halaman **Profil & Keamanan** (`/dashboard/profile`) terpisah dari pengaturan notifikasi.
 - Ubah nama dan email. Perubahan email diverifikasi lewat **OTP**.
 - Ubah password.
 - **Proteksi akun Google**: email dikunci dan menu ganti password disembunyikan untuk pengguna Google Sign-In.
 - **Hapus akun** permanen dengan modal konfirmasi kustom (tanpa `confirm()` bawaan browser).
 
-### 🎨 UI/UX
+### 🎨 UI/UX & Performa
 - **Dark mode / Light mode** (mengikuti sistem, bisa diganti manual) dengan `next-themes`.
-- Layout dibingkai ala aplikasi mobile (`max-w-md`) dengan **bottom navigation**.
-- **PWA**: manifest, ikon, dan modal ajakan install aplikasi.
-- Landing page dengan preview fitur, bahasa antarmuka **Bahasa Indonesia**, dan format mata uang **Rupiah (IDR)**.
+- **Terkunci Mobile-First (`max-w-[430px]`)**: tampilan desktop dikunci agar identik dengan aplikasi mobile, termasuk modal dan overlay.
+- **Toast Modern** (`ToastViewport`) menggantikan `alert()` bawaan browser.
+- **Skeleton Loading & Silent Refresh**: pemuatan awal memakai skeleton (`DashboardSkeleton`, `ListSkeleton`, `WalletsSkeleton`, `StatsSkeleton`), dan refresh via `refreshBus` tanpa reload halaman penuh.
+- **Input Nominal Berformat Ribuan (`AmountInput`)**: otomatis menampilkan pemisah `.` (contoh `1.500.000`) saat mengetik.
+- **PWA Offline & Caching**: `sw.js` men-cache aset statis (`/_next/static/`, ikon, manifest) dengan fallback halaman offline tanpa men-cache endpoint `/api/*`.
+- Bahasa antarmuka **Bahasa Indonesia** dan format mata uang **Rupiah (IDR)** dengan deteksi timezone lokal (`tzOffset`).
 
 ---
 
@@ -106,7 +119,8 @@ Moneta adalah aplikasi web pencatatan keuangan pribadi berbasis **Next.js (App R
 | OAuth           | `@react-oauth/google`                      |
 | Tema            | next-themes                                |
 | Ekspor PDF      | jsPDF + jspdf-autotable                    |
-| Ekspor Excel    | SheetJS (`xlsx`)                           |
+| Ekspor Excel    | `write-excel-file`                         |
+| Push Notif      | Web Push API + Service Worker (`/sw.js`)   |
 | Linting         | ESLint 9 + `eslint-config-next`           |
 | Deployment      | Docker (standalone output) di VPS          |
 
@@ -116,19 +130,19 @@ Moneta adalah aplikasi web pencatatan keuangan pribadi berbasis **Next.js (App R
 
 ```
 moneta-app/
-├── public/                          # Ikon PWA (192x192 & 512x512)
+├── public/                          # Ikon PWA (192x192 & 512x512) & Service Worker (sw.js)
 ├── src/
 │   ├── app/
 │   │   ├── page.tsx                 # Landing page
-│   │   ├── layout.tsx               # Root layout (font, metadata, PWA modal, mobile frame)
+│   │   ├── layout.tsx               # Root layout (font, metadata, ToastViewport, PwaInstallModal, mobile frame)
 │   │   ├── providers.tsx            # ThemeProvider + GoogleOAuthProvider
-│   │   ├── globals.css              # Global styles
+│   │   ├── globals.css              # Global styles & mobile-locked breakpoints
 │   │   ├── manifest.json            # PWA manifest
 │   │   ├── auth/page.tsx            # Halaman login/register/OTP/lupa password
 │   │   └── dashboard/
-│   │       ├── layout.tsx           # Layout terproteksi + bottom nav
+│   │       ├── layout.tsx           # Layout terproteksi + bottom nav + SW registration
 │   │       ├── page.tsx             # Beranda dashboard
-│   │       ├── transactions/        # Daftar & filter transaksi
+│   │       ├── transactions/        # Daftar, debounce search, filter & pagination transaksi
 │   │       ├── wallets/             # Dompet, transfer, kartu virtual
 │   │       ├── categories/          # Kelola kategori
 │   │       ├── budgets/             # Anggaran bulanan
@@ -137,8 +151,9 @@ moneta-app/
 │   │       ├── goals/               # Target impian
 │   │       ├── stats/               # Analitik (pie & bar chart)
 │   │       ├── export/              # Ekspor PDF / Excel / Email
-│   │       ├── profile/             # Pengaturan profil & akun
-│   │       └── menu/                # Menu lainnya & logout
+│   │       ├── notifications/       # Pengaturan push notification & pengingat
+│   │       ├── profile/             # Pengaturan profil & keamanan akun
+│   │       └── menu/                # Hub fitur terkelompok & pengaturan
 │   ├── components/
 │   │   ├── auth/                    # Login, Register, OTP, ForgotPassword forms
 │   │   ├── cards/                   # SummaryCards, ExpenseChart, RecentTx, VirtualWalletCard
@@ -147,17 +162,20 @@ moneta-app/
 │   │   │   │                        # TransactionDetail, dll.
 │   │   │   └── transaction-fields/  # CategoryGridSelector, QuickAmountChips, QuickDatePicker
 │   │   ├── profile/                 # ProfileForm, PasswordForm, UserCard, DangerZone, EmailOtpModal,
-│   │   │                            # MenuNavigation
+│   │   │                            # MenuNavigation, NotificationSettings
 │   │   ├── transactions/            # TransactionFilterDrawer
 │   │   ├── providers/               # ThemeProvider
-│   │   └── ui/                      # BottomNav, Header, QuickAccess, CustomDropdown,
-│   │                                # CustomDatePicker, ColorPicker, CategoryIcon,
+│   │   └── ui/                      # BottomNav, Header, QuickAccess, CustomDropdown, AmountInput,
+│   │                                # BackLink, Skeletons, ToastViewport, ColorPicker, CategoryIcon,
 │   │                                # BudgetWarningBanner, SubscriptionWarningBanner,
 │   │                                # PwaInstallModal, ThemeToggle
 │   └── lib/
-│       ├── api.ts                   # Axios instance + request/response interceptor
+│       ├── api.ts                   # Axios instance + JWT & tzOffset interceptor
 │       ├── exportPdf.ts             # Generator laporan PDF
-│       └── utils.ts                 # Helper (formatRupiah, dll.)
+│       ├── pushClient.ts            # Helper registrasi Service Worker & Web Push subscribe
+│       ├── refreshBus.ts            # Event bus refresh data tanpa full page reload
+│       ├── toast.ts                 # Event emitter toast notifications
+│       └── utils.ts                 # Helper (formatRupiah, tanggal lokal, jatuh tempo)
 ├── .env.example                     # Contoh environment variable
 ├── Dockerfile                       # Multi-stage build (standalone)
 ├── next.config.ts                   # output: 'standalone'
@@ -178,7 +196,7 @@ Frontend ini berkomunikasi dengan REST API melalui `NEXT_PUBLIC_API_BASE_URL`. E
 |--------------|-----------------------------------------------------------------------------------------------------------|
 | Auth         | `POST /auth/register`, `/auth/login`, `/auth/google`, `/auth/verify-otp`, `/auth/forgot-password`, `/auth/reset-password` |
 | Profil       | `GET /users/me`, `PUT /auth/profile`, `PUT /auth/verify-new-email`, `PUT /auth/change-password`, `DELETE /auth/account` |
-| Dashboard    | `GET /dashboard/summary`                                                                                  |
+| Dashboard    | `GET /dashboard/summary`, `GET /dashboard/stats`                                                        |
 | Transaksi    | `GET/POST /transactions`, `PUT/DELETE /transactions/:id`, `POST /transactions/parse-ai`                   |
 | Dompet       | `GET/POST /wallets`, `PUT/DELETE /wallets/:id`                                                            |
 | Kategori     | `GET/POST /categories`, `PUT/DELETE /categories/:id`                                                      |
@@ -186,9 +204,10 @@ Frontend ini berkomunikasi dengan REST API melalui `NEXT_PUBLIC_API_BASE_URL`. E
 | Impian       | `GET/POST /goals`, `PUT/DELETE /goals/:id`                                                                |
 | Tagihan      | `GET/POST /subscriptions`, `PUT/DELETE /subscriptions/:id`, `POST /subscriptions/:id/pay`                 |
 | Utang/Piutang| `GET/POST /debts`, `PUT/DELETE /debts/:id`, `POST /debts/:id/pay`                                         |
+| Notifikasi   | `GET /notifications/vapid-public-key`, `GET/PUT /notifications/preferences`, `POST /notifications/subscribe`, `POST /notifications/unsubscribe`, `POST /notifications/test` |
 | Laporan      | `POST /reports/send-email`                                                                                |
 
-Semua request (kecuali auth) menyertakan header `Authorization: Bearer <token>`.
+Semua request (kecuali auth) menyertakan header `Authorization: Bearer <token>`, dan request `GET` otomatis menyertakan parameter `tzOffset` (menit offset timezone browser) agar filter tanggal tetap akurat.
 
 **Kontrak endpoint AI** (`POST /transactions/parse-ai`):
 

@@ -25,6 +25,8 @@ import { formatRupiah } from '@/lib/utils';
 import { onDashboardRefresh } from '@/lib/refreshBus';
 import { toast } from '@/lib/toast';
 import CustomDropdown from '@/components/ui/CustomDropdown';
+import BackLink from '@/components/ui/BackLink';
+import { ListSkeleton } from '@/components/ui/Skeletons';
 
 const getWalletTypeBadge = (type?: string) => {
   switch (String(type || '').toUpperCase()) {
@@ -271,15 +273,18 @@ export default function ExportPage() {
   return (
     <div className="w-full max-w-xl md:max-w-4xl mx-auto p-3 sm:p-6 space-y-4 font-sans text-slate-900 dark:text-slate-100 transition-colors">
       {/* HEADER PAGE */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h1 className="text-base sm:text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-            <FileText className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            Laporan & Ekspor Keuangan
-          </h1>
-          <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 font-medium mt-0.5">
-            Atur parameter, pratinjau lembar pembukuan, dan cetak dokumen resmi
-          </p>
+      <div className="flex flex-col gap-2">
+        <div className="flex items-start gap-2.5">
+          <BackLink />
+          <div>
+            <h1 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+              <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              Laporan & Ekspor Keuangan
+            </h1>
+            <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium mt-0.5">
+              Atur parameter, pratinjau lembar pembukuan, dan cetak dokumen resmi
+            </p>
+          </div>
         </div>
 
         {emailSentSuccess && (
@@ -409,11 +414,8 @@ export default function ExportPage() {
               <span>{finalTransactions.length} ITEM</span>
             </div>
 
-            {loading ? (
-              <div className="py-12 text-center space-y-2 text-slate-600 dark:text-slate-300">
-                <Loader2 className="w-5 h-5 animate-spin mx-auto text-emerald-600" />
-                <p className="text-xs font-bold">Memuat lembar kerja...</p>
-              </div>
+            {loading && transactions.length === 0 ? (
+              <ListSkeleton count={4} />
             ) : finalTransactions.length === 0 ? (
               <div className="py-10 bg-slate-50 dark:bg-slate-800/30 rounded-2xl text-center text-xs text-slate-600 dark:text-slate-300 font-bold border border-dashed border-slate-200 dark:border-slate-800">
                 Tidak ada riwayat mutasi transaksi pada kriteria filter ini.

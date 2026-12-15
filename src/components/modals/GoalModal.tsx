@@ -5,6 +5,7 @@ import { X, Target, Calendar, Wallet as WalletIcon } from 'lucide-react';
 import api from '@/lib/api';
 import CustomDropdown from '@/components/ui/CustomDropdown';
 import { toast } from '@/lib/toast';
+import AmountInput from '@/components/ui/AmountInput';
 
 interface GoalModalProps {
   isOpen: boolean;
@@ -104,11 +105,10 @@ export default function GoalModal({ isOpen, onClose, goalToEdit, wallets, onSucc
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-extrabold mb-1">Target Nominal (Rp)</label>
-            <input
-              type="number"
-              placeholder="15000000"
+            <AmountInput
+              placeholder="15.000.000"
               value={targetAmount}
-              onChange={(e) => setTargetAmount(e.target.value)}
+              onChange={(val) => setTargetAmount(val)}
               className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl font-bold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-hidden focus:ring-2 focus:ring-slate-900 dark:focus:ring-slate-400 transition"
             />
           </div>

@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { ArrowLeft, Shield } from 'lucide-react';
+import { Shield } from 'lucide-react';
+import BackLink from '@/components/ui/BackLink';
+import { ListSkeleton } from '@/components/ui/Skeletons';
 
 import UserCard from '@/components/profile/UserCard';
 import ProfileForm from '@/components/profile/ProfileForm';
@@ -37,8 +38,8 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="py-12 flex justify-center items-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-slate-900"></div>
+      <div className="p-4 space-y-4">
+        <ListSkeleton count={4} />
       </div>
     );
   }
@@ -48,13 +49,7 @@ export default function ProfilePage() {
   return (
     <div className="p-4 space-y-4 font-sans text-slate-900 dark:text-slate-100 transition-colors">
       <div className="flex items-center gap-3">
-        <Link
-          href="/dashboard/menu"
-          aria-label="Kembali ke Menu"
-          className="p-2 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition active:scale-95"
-        >
-          <ArrowLeft className="w-4 h-4" />
-        </Link>
+        <BackLink href="/dashboard/menu" />
         <div>
           <h1 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-1.5">
             <Shield className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />

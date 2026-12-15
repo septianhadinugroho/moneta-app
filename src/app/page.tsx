@@ -18,7 +18,9 @@ import {
   Moon,
   BellRing,
   CalendarCheck,
-  HandCoins
+  HandCoins,
+  Bell,
+  Smartphone
 } from 'lucide-react';
 
 export default function LandingPage() {
@@ -128,7 +130,7 @@ export default function LandingPage() {
           </h1>
 
           <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 max-w-xs mx-auto leading-relaxed">
-            Catat transaksi cukup dengan mengetik, pantau dompet, atur tagihan rutin & langganan, set limit anggaran, wujudkan target impian, hingga ekspor laporan PDF.
+            Catat transaksi cukup dengan mengetik, pantau dompet, terima push notif tagihan &amp; anggaran real-time, kelola utang &amp; impian, hingga ekspor PDF/Excel.
           </p>
 
           <div className="pt-1 flex flex-col gap-2">
@@ -335,15 +337,44 @@ export default function LandingPage() {
                 </div>
               </div>
 
+              {/* FEATURE PUSH NOTIFICATION */}
+              <div className="p-4 bg-slate-50 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-3.5 group hover:border-emerald-300 dark:hover:border-emerald-800 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
+                <div className="p-2.5 bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-400 rounded-xl shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-300">
+                  <Bell className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <span>Push Notifikasi Real-Time</span>
+                    <span className="text-[8px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 bg-emerald-600 text-white rounded-md">PWA</span>
+                  </h3>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-snug mt-0.5">
+                    Terima pengingat tagihan bulanan, jatuh tempo utang, peringatan anggaran 80%/over-budget, dan info transaksi langsung ke HP meski aplikasi ditutup.
+                  </p>
+                </div>
+              </div>
+
               {/* FEATURE 6 */}
               <div className="p-4 bg-slate-50 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-3.5 group hover:border-purple-300 dark:hover:border-purple-800 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
                 <div className="p-2.5 bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-400 rounded-xl shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-300">
                   <FileText className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-black text-slate-900 dark:text-white">Ekspor Laporan PDF & Email</h3>
+                  <h3 className="text-xs font-black text-slate-900 dark:text-white">Ekspor Laporan PDF, Excel &amp; Email</h3>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-snug mt-0.5">
-                    Pratinjau laporan resmi berlogo Moneta, unduh PDF, atau kirimkan otomatis ke email kamu.
+                    Pratinjau laporan resmi berlogo Moneta, unduh PDF atau Excel (.xlsx), dan kirimkan langsung ke email kamu.
+                  </p>
+                </div>
+              </div>
+
+              {/* FEATURE 7: MOBILE FIRST PWA */}
+              <div className="p-4 bg-slate-50 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-3.5 group hover:border-sky-300 dark:hover:border-sky-800 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
+                <div className="p-2.5 bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-400 rounded-xl shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-300">
+                  <Smartphone className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-black text-slate-900 dark:text-white">Mobile-First &amp; Siap Offline</h3>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-snug mt-0.5">
+                    Desain ringkas seukuran layar HP yang konsisten di mobile maupun desktop, lengkap dengan dukungan instalasi PWA &amp; caching aset statis.
                   </p>
                 </div>
               </div>

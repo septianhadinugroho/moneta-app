@@ -8,6 +8,8 @@ import { toast } from '@/lib/toast';
 import { Target, Plus, Edit2, Trash2, Calendar, Wallet as WalletIcon, CheckCircle2 } from 'lucide-react';
 import GoalModal from '@/components/modals/GoalModal';
 import ConfirmModal from '@/components/modals/ConfirmModal';
+import BackLink from '@/components/ui/BackLink';
+import { ListSkeleton } from '@/components/ui/Skeletons';
 
 export default function GoalsPage() {
   const [goals, setGoals] = useState<any[]>([]);
@@ -23,7 +25,6 @@ export default function GoalsPage() {
   const [deleteLoading, setDeleteLoading] = useState(false);
 
   const fetchData = async () => {
-    setLoading(true);
     try {
       const [goalsRes, walletsRes] = await Promise.all([
         api.get('/goals'),
@@ -66,10 +67,13 @@ export default function GoalsPage() {
   return (
     <div className="p-4 sm:p-5 space-y-4 font-sans text-slate-900 dark:text-slate-100 transition-colors">
       {/* HEADER */}
-      <div className="flex justify-between items-center bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
-        <div>
-          <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">Target Impian & Tabungan</h1>
-          <p className="text-[10px] text-slate-400 dark:text-slate-300 font-bold mt-0.5">Rencanakan Masa Depan Finansialmu</p>
+      <div className="flex justify-between items-center bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+        <div className="flex items-center gap-2.5">
+          <BackLink />
+          <div>
+            <h1 className="text-base font-black text-slate-900 dark:text-white">Target Impian & Tabungan</h1>
+            <p className="text-[10px] text-slate-400 dark:text-slate-300 font-bold mt-0.5">Rencanakan Masa Depan Finansialmu</p>
+          </div>
         </div>
         <button
           type="button"
@@ -82,10 +86,8 @@ export default function GoalsPage() {
       </div>
 
       {/* LIST IMPIAN */}
-      {loading ? (
-        <div className="py-12 flex justify-center items-center min-h-[40vh]">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600 dark:border-emerald-400"></div>
-        </div>
+      {loading && goals.length === 0 ? (
+        <ListSkeleton count={3} />
       ) : goals.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200/80 dark:border-slate-800 text-center space-y-2 transition-colors">
           <Target className="w-8 h-8 text-slate-300 dark:text-slate-300 mx-auto" />

@@ -9,6 +9,8 @@ import { Target, Plus, Edit2, Trash2, AlertCircle, AlertTriangle, CheckCircle2, 
 import CategoryIcon from '@/components/ui/CategoryIcon';
 import BudgetModal from '@/components/modals/BudgetModal';
 import ConfirmModal from '@/components/modals/ConfirmModal';
+import BackLink from '@/components/ui/BackLink';
+import { ListSkeleton } from '@/components/ui/Skeletons';
 
 const MONTH_NAMES = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -32,7 +34,6 @@ export default function BudgetsPage() {
   const [deleteLoading, setDeleteLoading] = useState(false);
 
   const fetchBudgets = async () => {
-    setLoading(true);
     try {
       const res = await api.get('/budgets', { params: { month, year } });
       setBudgets(res.data.data || []);
@@ -84,7 +85,8 @@ export default function BudgetsPage() {
     <div className="p-4 sm:p-5 space-y-4 font-sans text-slate-900 dark:text-slate-100 transition-colors">
       {/* HEADER PERIODE & NAVIGASI BULAN */}
       <div className="flex justify-between items-center bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs transition-colors">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
+          <BackLink />
           <div className="p-2 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 rounded-xl">
             <Target className="w-4.5 h-4.5" />
           </div>
@@ -178,10 +180,8 @@ export default function BudgetsPage() {
           </button>
         </div>
 
-        {loading ? (
-          <div className="py-12 flex justify-center items-center min-h-[30vh]">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600 dark:border-emerald-400"></div>
-          </div>
+        {loading && budgets.length === 0 ? (
+          <ListSkeleton count={4} />
         ) : budgets.length === 0 ? (
           <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200/80 dark:border-slate-800 text-center space-y-2 transition-colors">
             <p className="text-xs text-slate-400 dark:text-slate-300 font-medium">Belum ada anggaran yang diatur untuk bulan ini.</p>

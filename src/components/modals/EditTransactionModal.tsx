@@ -6,6 +6,7 @@ import { combineLocalDateWithTime, formatLocalDateInput } from '@/lib/utils';
 import { toast } from '@/lib/toast';
 import { X, Calendar, DollarSign, Wallet, Tag, Building2, Smartphone, Radio, Banknote, ArrowRightLeft } from 'lucide-react';
 import CustomDropdown from '@/components/ui/CustomDropdown';
+import AmountInput from '@/components/ui/AmountInput';
 
 interface EditTransactionModalProps {
   isOpen: boolean;
@@ -175,12 +176,11 @@ export default function EditTransactionModal({
         <form onSubmit={handleSubmit} className="space-y-3 text-xs">
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-bold mb-1">Nominal (Rp)</label>
-            <input
-              type="number"
+            <AmountInput
               required
               placeholder="0"
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onChange={(val) => setAmount(val)}
               className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl font-black text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-slate-900 dark:focus:ring-slate-400 transition"
             />
           </div>

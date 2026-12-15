@@ -26,6 +26,8 @@ import {
 } from 'recharts';
 import CustomDropdown from '@/components/ui/CustomDropdown';
 import CategoryIcon from '@/components/ui/CategoryIcon';
+import BackLink from '@/components/ui/BackLink';
+import { StatsSkeleton } from '@/components/ui/Skeletons';
 
 const MONTH_NAMES = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -127,9 +129,10 @@ export default function StatsPage() {
   return (
     <div className="p-4 sm:p-5 space-y-4 font-sans text-slate-900 dark:text-slate-100 transition-colors">
       {/* HEADER PAGE */}
-      <div className="flex justify-between items-center bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+      <div className="flex items-center gap-3 bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+        <BackLink />
         <div>
-          <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">Analistik & Visualisasi</h1>
+          <h1 className="text-base font-black text-slate-900 dark:text-white">Analitik & Visualisasi</h1>
           <p className="text-[10px] text-slate-400 dark:text-slate-300 font-bold mt-0.5">Laporan Grafik & Proporsi Keuangan</p>
         </div>
       </div>
@@ -158,11 +161,8 @@ export default function StatsPage() {
         />
       </div>
 
-      {loading ? (
-        <div className="py-20 flex flex-col items-center justify-center gap-2 text-slate-400 dark:text-slate-300">
-          <Loader2 className="w-7 h-7 animate-spin text-emerald-600 dark:text-emerald-400" />
-          <span className="text-xs font-bold">Menganalisis data...</span>
-        </div>
+      {loading && monthlyCashFlow.length === 0 ? (
+        <StatsSkeleton />
       ) : (
         <>
           {/* 1. PIE CHART SECTION */}

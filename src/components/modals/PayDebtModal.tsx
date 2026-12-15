@@ -5,6 +5,7 @@ import { X, Check, Wallet, Building2, Smartphone, Radio, Banknote } from 'lucide
 import api from '@/lib/api';
 import { formatRupiah } from '@/lib/utils';
 import CustomDropdown from '@/components/ui/CustomDropdown';
+import AmountInput from '@/components/ui/AmountInput';
 
 interface PayDebtModalProps {
   isOpen: boolean;
@@ -119,11 +120,10 @@ export default function PayDebtModal({ isOpen, onClose, debt, onSuccess }: PayDe
             <label className="block font-extrabold text-slate-700 dark:text-slate-300 mb-1">
               Nominal Bayar (Rp) <span className="text-rose-500">*</span>
             </label>
-            <input
-              type="number"
+            <AmountInput
               required
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onChange={(val) => setAmount(val)}
               className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl font-black text-slate-900 dark:text-white"
             />
           </div>

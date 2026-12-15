@@ -5,6 +5,7 @@ import api from '@/lib/api';
 import { formatRupiah } from '@/lib/utils';
 import { onDashboardRefresh } from '@/lib/refreshBus';
 import { toast } from '@/lib/toast';
+import { WalletsSkeleton } from '@/components/ui/Skeletons';
 import {
   Wallet,
   Plus,
@@ -133,12 +134,8 @@ export default function WalletsPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="py-12 flex justify-center items-center min-h-[60vh]">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600 dark:border-emerald-400"></div>
-      </div>
-    );
+  if (loading && wallets.length === 0) {
+    return <WalletsSkeleton />;
   }
 
   return (

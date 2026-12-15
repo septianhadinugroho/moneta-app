@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { X, Target, Check, AlertCircle, Tag } from 'lucide-react';
 import api from '@/lib/api';
 import CustomDropdown from '@/components/ui/CustomDropdown';
+import AmountInput from '@/components/ui/AmountInput';
 
 interface BudgetModalProps {
   isOpen: boolean;
@@ -158,12 +159,11 @@ export default function BudgetModal({
             <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
               Batas Maksimal Pengeluaran (Rp) <span className="text-rose-500">*</span>
             </label>
-            <input
-              type="number"
-              placeholder="Misal: 1500000"
+            <AmountInput
+              placeholder="Misal: 1.500.000"
               value={limitAmount}
-              onChange={(e) => {
-                setLimitAmount(e.target.value);
+              onChange={(val) => {
+                setLimitAmount(val);
                 if (error) setError('');
               }}
               className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl font-extrabold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 text-sm focus:outline-hidden focus:ring-2 focus:ring-slate-900 dark:focus:ring-slate-400 transition"

@@ -20,6 +20,7 @@ import CategoryIcon from '@/components/ui/CategoryIcon';
 import TransactionDetailModal from '@/components/modals/TransactionDetailModal';
 import EditTransactionModal from '@/components/modals/EditTransactionModal';
 import TransactionFilterDrawer from '@/components/transactions/TransactionFilterDrawer';
+import { ListSkeleton } from '@/components/ui/Skeletons';
 
 export default function TransactionsPage() {
   const [transactions, setTransactions] = useState<any[]>([]);
@@ -38,6 +39,7 @@ export default function TransactionsPage() {
 
   // Filter States
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedWallet, setSelectedWallet] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -64,6 +66,13 @@ export default function TransactionsPage() {
     fetchWallets();
   }, []);
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   // Fetch Transaksi Terfilter berdasarkan Month & Year (dengan pagination)
   const fetchTransactions = useCallback(async (targetPage = 1) => {
     if (targetPage === 1) setLoading(true);
@@ -80,7 +89,7 @@ export default function TransactionsPage() {
         limit: 50,
       };
 
-      if (search.trim()) params.search = search.trim();
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
       if (selectedWallet) params.walletId = selectedWallet;
       if (startDate && endDate) {
         params.startDate = startDate;
@@ -100,7 +109,7 @@ export default function TransactionsPage() {
       setLoading(false);
       setLoadingMore(false);
     }
-  }, [selectedDate, search, selectedWallet, startDate, endDate]);
+  }, [selectedDate, debouncedSearch, selectedWallet, startDate, endDate]);
 
   useEffect(() => {
     fetchTransactions(1);
@@ -273,11 +282,8 @@ export default function TransactionsPage() {
       </div>
 
       {/* 3. LIST TRANSAKSI DI-GROUP BERDASARKAN TANGGAL */}
-      {loading ? (
-        <div className="py-12 flex flex-col justify-center items-center gap-2 text-slate-400 dark:text-slate-300 text-xs font-bold">
-          <Loader2 className="animate-spin w-6 h-6 text-emerald-600 dark:text-emerald-400" />
-          <span>Memuat transaksi {formattedMonthLabel}...</span>
-        </div>
+      {loading && transactions.length === 0 ? (
+        <ListSkeleton count={5} />
       ) : groupedKeys.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-8 text-center space-y-1">
           <p className="text-xs font-extrabold text-slate-700 dark:text-slate-300">Belum Ada Transaksi</p>
@@ -286,7 +292,7 @@ export default function TransactionsPage() {
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className={`space-y-4 transition-opacity duration-150 ${loading ? 'opacity-60' : 'opacity-100'}`}>
           {groupedKeys.map((dateGroup) => (
             <div key={dateGroup} className="space-y-1.5">
               {/* TANGGAL HEADER */}

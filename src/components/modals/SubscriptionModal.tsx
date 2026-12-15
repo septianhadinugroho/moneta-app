@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import api from '@/lib/api';
 import CustomDropdown from '@/components/ui/CustomDropdown';
+import AmountInput from '@/components/ui/AmountInput';
 
 interface SubscriptionModalProps {
   isOpen: boolean;
@@ -224,12 +225,11 @@ export default function SubscriptionModal({
             <label className="block font-extrabold text-slate-700 dark:text-slate-300 mb-1">
               Nominal Tagihan (Rp) <span className="text-rose-500">*</span>
             </label>
-            <input
-              type="number"
+            <AmountInput
               required
               placeholder="0"
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onChange={(val) => setAmount(val)}
               className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl font-black text-slate-900 dark:text-white focus:ring-2 focus:ring-slate-900 dark:focus:ring-slate-400"
             />
           </div>

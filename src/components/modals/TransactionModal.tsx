@@ -13,6 +13,7 @@ import QuickAmountChips from './transaction-fields/QuickAmountChips';
 import CategoryGridSelector from './transaction-fields/CategoryGridSelector';
 import QuickDatePicker from './transaction-fields/QuickDatePicker';
 import CategoryModal from '@/components/modals/CategoryModal';
+import AmountInput from '@/components/ui/AmountInput';
 
 interface TransactionModalProps {
   isOpen: boolean;
@@ -348,11 +349,10 @@ export default function TransactionModal({
                 <label className="text-slate-700 dark:text-slate-300 font-bold block">
                   Nominal (Rp) <span className="text-rose-500">*</span>
                 </label>
-                <input
-                  type="number"
+                <AmountInput
                   placeholder="0"
                   value={amount}
-                  onChange={(e) => { setAmount(e.target.value); setFormErrors((p) => ({ ...p, amount: '' })); }}
+                  onChange={(val) => { setAmount(val); setFormErrors((p) => ({ ...p, amount: '' })); }}
                   className={`w-full px-3.5 py-2.5 rounded-xl font-black text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-slate-400 transition ${
                     formErrors.amount
                       ? 'bg-rose-50/60 dark:bg-rose-950/40 border border-rose-500 ring-1 ring-rose-500'

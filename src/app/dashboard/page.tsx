@@ -9,6 +9,7 @@ import RecentTx from '@/components/cards/RecentTx';
 import BudgetWarningBanner from '@/components/ui/BudgetWarningBanner';
 import SubscriptionWarningBanner from '@/components/ui/SubscriptionWarningBanner';
 import QuickAccess from '@/components/ui/QuickAccess';
+import { DashboardSkeleton } from '@/components/ui/Skeletons';
 
 // DYNAMIC IMPORT CHART (Hanya di-download saat halaman dirender, menghemat ~300KB JS)
 const ExpenseChart = dynamic(() => import('@/components/cards/ExpenseChart'), {
@@ -31,7 +32,6 @@ export default function DashboardPage() {
 
   const fetchDashboardData = async () => {
     try {
-      setLoading(true);
       const now = new Date();
       const currentMonth = now.getMonth() + 1;
       const currentYear = now.getFullYear();
@@ -91,13 +91,8 @@ export default function DashboardPage() {
     return onDashboardRefresh(fetchDashboardData);
   }, []);
 
-  if (loading) {
-    return (
-      <div className="min-h-[70vh] flex flex-col justify-center items-center gap-3">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600 dark:border-emerald-400"></div>
-        <span className="text-xs font-extrabold text-slate-600 dark:text-slate-300">Memuat data dasbor...</span>
-      </div>
-    );
+  if (loading && !data) {
+    return <DashboardSkeleton />;
   }
 
   const totalNetWorth = data?.totalNetWorth || 0;
