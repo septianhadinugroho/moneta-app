@@ -8,10 +8,6 @@ import {
   Mail,
   Calendar,
   Wallet,
-  Building2,
-  Smartphone,
-  Radio,
-  Banknote,
   Filter,
   CheckCircle2,
   Loader2,
@@ -20,23 +16,14 @@ import {
   ArrowDownLeft,
   Sparkles,
 } from 'lucide-react';
+import { getWalletTypeBadge } from '@/lib/walletUi';
 import { generateTransactionsPdf } from '@/lib/exportPdf';
-import { formatRupiah } from '@/lib/utils';
+import { formatLocalDateInput, formatRupiah } from '@/lib/utils';
 import { onDashboardRefresh } from '@/lib/refreshBus';
 import { toast } from '@/lib/toast';
 import CustomDropdown from '@/components/ui/CustomDropdown';
 import BackLink from '@/components/ui/BackLink';
 import { ListSkeleton } from '@/components/ui/Skeletons';
-
-const getWalletTypeBadge = (type?: string) => {
-  switch (String(type || '').toUpperCase()) {
-    case 'BANK': return { icon: Building2, iconBg: 'bg-sky-500/20 text-sky-400' };
-    case 'E_WALLET': return { icon: Smartphone, iconBg: 'bg-purple-500/20 text-purple-400' };
-    case 'E_MONEY': return { icon: Radio, iconBg: 'bg-lime-500/20 text-lime-400' };
-    case 'CASH': return { icon: Banknote, iconBg: 'bg-emerald-500/20 text-emerald-400' };
-    default: return { icon: Wallet, iconBg: 'bg-slate-500/20 text-slate-400' };
-  }
-};
 
 const MONTH_NAMES = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -46,8 +33,14 @@ const MONTH_NAMES = [
 export default function ExportPage() {
   const currentYear = new Date().getFullYear();
   
+  const [filterMode, setFilterMode] = useState<'MONTH' | 'CUSTOM'>('MONTH');
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
   const [selectedYear, setSelectedYear] = useState(currentYear);
+  const [customStartDate, setCustomStartDate] = useState(() => {
+    const now = new Date();
+    return formatLocalDateInput(new Date(now.getFullYear(), now.getMonth(), 1));
+  });
+  const [customEndDate, setCustomEndDate] = useState(() => formatLocalDateInput());
   const [selectedWalletId, setSelectedWalletId] = useState<string>('ALL');
   const [selectedType, setSelectedType] = useState<'ALL' | 'INCOME' | 'EXPENSE'>('ALL');
 
@@ -124,12 +117,21 @@ export default function ExportPage() {
   }, [wallets]);
 
   const fetchFilteredTransactions = async () => {
+    if (filterMode === 'CUSTOM' && (!customStartDate || !customEndDate)) return;
+    if (filterMode === 'CUSTOM' && customStartDate > customEndDate) {
+      toast.error('Tanggal mulai tidak boleh melebihi tanggal akhir');
+      return;
+    }
+
     setLoading(true);
     setEmailSentSuccess(false);
     try {
-      const res = await api.get('/transactions', {
-        params: { month: selectedMonth, year: selectedYear, limit: 1000 },
-      });
+      const params: any =
+        filterMode === 'CUSTOM'
+          ? { startDate: customStartDate, endDate: customEndDate, limit: 1000 }
+          : { month: selectedMonth, year: selectedYear, limit: 1000 };
+
+      const res = await api.get('/transactions', { params });
       setTransactions(res.data?.data || []);
     } catch (err) {
       console.error('Gagal mengambil transaksi:', err);
@@ -142,7 +144,17 @@ export default function ExportPage() {
   useEffect(() => {
     fetchFilteredTransactions();
     return onDashboardRefresh(fetchFilteredTransactions);
-  }, [selectedMonth, selectedYear]);
+  }, [filterMode, selectedMonth, selectedYear, customStartDate, customEndDate]);
+
+  const periodLabel =
+    filterMode === 'CUSTOM'
+      ? `${customStartDate} s/d ${customEndDate}`
+      : `${MONTH_NAMES[selectedMonth - 1]} ${selectedYear}`;
+
+  const filePeriodSuffix =
+    filterMode === 'CUSTOM'
+      ? `${customStartDate}_sd_${customEndDate}`
+      : `${MONTH_NAMES[selectedMonth - 1]}_${selectedYear}`;
 
   const finalTransactions = useMemo(() => {
     return transactions.filter((tx) => {
@@ -167,7 +179,7 @@ export default function ExportPage() {
 
   const handleDownloadPdf = async () => {
     await generateTransactionsPdf({
-      periodText: `${MONTH_NAMES[selectedMonth - 1]} ${selectedYear}`,
+      periodText: periodLabel,
       transactions: finalTransactions,
       totalIncome: summary.income,
       totalExpense: summary.expense,
@@ -186,7 +198,7 @@ export default function ExportPage() {
 
     const rows: any[][] = [
       [{ value: 'MONETA FINANCIAL REPORT', fontWeight: 'bold' }],
-      [{ value: `Periode: ${MONTH_NAMES[selectedMonth - 1]} ${selectedYear}` }],
+      [{ value: `Periode: ${periodLabel}` }],
       [{ value: `Pemilik: ${user?.name || 'Pengguna Moneta'} (${user?.email || '-'})` }],
       [],
       [{ value: 'RINGKASAN KEUANGAN', fontWeight: 'bold' }],
@@ -220,7 +232,7 @@ export default function ExportPage() {
       ]);
     });
 
-    const fileName = `Moneta_Laporan_${MONTH_NAMES[selectedMonth - 1]}_${selectedYear}.xlsx`;
+    const fileName = `Moneta_Laporan_${filePeriodSuffix}.xlsx`;
     await writeXlsxFile(rows, {
       columns: [
         { width: 6 },
@@ -240,7 +252,7 @@ export default function ExportPage() {
     setEmailSentSuccess(false);
     try {
       const pdfBlobUrl = (await generateTransactionsPdf({
-        periodText: `${MONTH_NAMES[selectedMonth - 1]} ${selectedYear}`,
+        periodText: periodLabel,
         transactions: finalTransactions,
         totalIncome: summary.income,
         totalExpense: summary.expense,
@@ -253,10 +265,10 @@ export default function ExportPage() {
       const blobData = await blobRes.blob();
 
       const formData = new FormData();
-      formData.append('file', blobData, `Moneta_Laporan_${MONTH_NAMES[selectedMonth - 1]}_${selectedYear}.pdf`);
+      formData.append('file', blobData, `Moneta_Laporan_${filePeriodSuffix}.pdf`);
       formData.append('month', String(selectedMonth));
       formData.append('year', String(selectedYear));
-      formData.append('monthName', MONTH_NAMES[selectedMonth - 1]);
+      formData.append('monthName', periodLabel);
 
       await api.post('/reports/send-email', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
@@ -303,29 +315,78 @@ export default function ExportPage() {
         </div>
 
         <div className="flex flex-col gap-2.5 w-full">
-          <div className="grid grid-cols-2 gap-2">
-            <CustomDropdown
-              label="Bulan"
-              isOpen={isMonthOpen}
-              onToggle={() => { setIsMonthOpen(!isMonthOpen); setIsYearOpen(false); setIsWalletOpen(false); }}
-              selectedOption={monthOptions.find((m) => m.id === String(selectedMonth))}
-              options={monthOptions}
-              onSelect={(id) => { setSelectedMonth(Number(id)); setIsMonthOpen(false); }}
-              placeholder="Pilih Bulan"
-              defaultIcon={Calendar}
-            />
-
-            <CustomDropdown
-              label="Tahun"
-              isOpen={isYearOpen}
-              onToggle={() => { setIsYearOpen(!isYearOpen); setIsMonthOpen(false); setIsWalletOpen(false); }}
-              selectedOption={{ id: String(selectedYear), name: String(selectedYear) }}
-              options={yearOptions}
-              onSelect={(id) => { setSelectedYear(Number(id)); setIsYearOpen(false); }}
-              placeholder="Pilih Tahun"
-              defaultIcon={Calendar}
-            />
+          {/* MODE PERIODE: BULANAN VS RENTANG KUSTOM */}
+          <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl text-[11px] font-extrabold">
+            <button
+              type="button"
+              onClick={() => setFilterMode('MONTH')}
+              className={`flex-1 py-1.5 rounded-xl transition cursor-pointer ${
+                filterMode === 'MONTH'
+                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              Per Bulan
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterMode('CUSTOM')}
+              className={`flex-1 py-1.5 rounded-xl transition cursor-pointer ${
+                filterMode === 'CUSTOM'
+                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              Rentang Tanggal
+            </button>
           </div>
+
+          {filterMode === 'MONTH' ? (
+            <div className="grid grid-cols-2 gap-2">
+              <CustomDropdown
+                label="Bulan"
+                isOpen={isMonthOpen}
+                onToggle={() => { setIsMonthOpen(!isMonthOpen); setIsYearOpen(false); setIsWalletOpen(false); }}
+                selectedOption={monthOptions.find((m) => m.id === String(selectedMonth))}
+                options={monthOptions}
+                onSelect={(id) => { setSelectedMonth(Number(id)); setIsMonthOpen(false); }}
+                placeholder="Pilih Bulan"
+                defaultIcon={Calendar}
+              />
+
+              <CustomDropdown
+                label="Tahun"
+                isOpen={isYearOpen}
+                onToggle={() => { setIsYearOpen(!isYearOpen); setIsMonthOpen(false); setIsWalletOpen(false); }}
+                selectedOption={{ id: String(selectedYear), name: String(selectedYear) }}
+                options={yearOptions}
+                onSelect={(id) => { setSelectedYear(Number(id)); setIsYearOpen(false); }}
+                placeholder="Pilih Tahun"
+                defaultIcon={Calendar}
+              />
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Dari Tanggal</label>
+                <input
+                  type="date"
+                  value={customStartDate}
+                  onChange={(e) => setCustomStartDate(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs font-bold text-slate-900 dark:text-white scheme-light dark:scheme-dark"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Sampai Tanggal</label>
+                <input
+                  type="date"
+                  value={customEndDate}
+                  onChange={(e) => setCustomEndDate(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs font-bold text-slate-900 dark:text-white scheme-light dark:scheme-dark"
+                />
+              </div>
+            </div>
+          )}
 
           <CustomDropdown
             label="Sumber Dompet"

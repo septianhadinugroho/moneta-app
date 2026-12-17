@@ -5,7 +5,7 @@ import api from '@/lib/api';
 import { formatRupiah } from '@/lib/utils';
 import { onDashboardRefresh } from '@/lib/refreshBus';
 import { toast } from '@/lib/toast';
-import { Target, Plus, Edit2, Trash2, AlertCircle, AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Target, Plus, Edit2, Trash2, AlertCircle, AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Copy, Loader2 } from 'lucide-react';
 import CategoryIcon from '@/components/ui/CategoryIcon';
 import BudgetModal from '@/components/modals/BudgetModal';
 import ConfirmModal from '@/components/modals/ConfirmModal';
@@ -32,6 +32,7 @@ export default function BudgetsPage() {
   const [budgetToDelete, setBudgetToDelete] = useState<any>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [copyLoading, setCopyLoading] = useState(false);
 
   const fetchBudgets = async () => {
     try {
@@ -74,6 +75,28 @@ export default function BudgetsPage() {
       toast.error('Gagal menghapus anggaran');
     } finally {
       setDeleteLoading(false);
+    }
+  };
+
+  const handleCopyPreviousMonth = async () => {
+    setCopyLoading(true);
+    try {
+      const res = await api.post('/budgets/copy-previous', {
+        month,
+        year,
+        tzOffset: new Date().getTimezoneOffset(),
+      });
+      const copiedCount = res.data?.copiedCount ?? 0;
+      if (copiedCount > 0) {
+        toast.success(res.data?.message || `${copiedCount} anggaran berhasil disalin`);
+      } else {
+        toast.info(res.data?.message || 'Semua anggaran bulan lalu sudah ada');
+      }
+      fetchBudgets();
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Gagal menyalin anggaran bulan lalu');
+    } finally {
+      setCopyLoading(false);
     }
   };
 
@@ -163,38 +186,60 @@ export default function BudgetsPage() {
 
       {/* DAFTAR ANGGARAN PER KATEGORI */}
       <div className="space-y-3 pt-1">
-        <div className="flex justify-between items-center px-0.5">
-          <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
+        <div className="flex justify-between items-center gap-2 px-0.5">
+          <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">
             Detail Limit Kategori
           </h3>
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedBudget(null);
-              setIsModalOpen(true);
-            }}
-            className="bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs transition flex items-center gap-1 shadow-xs active:scale-95 cursor-pointer shrink-0"
-          >
-            <Plus className="w-3.5 h-3.5 stroke-3" />
-            <span>Atur Anggaran</span>
-          </button>
-        </div>
-
-        {loading && budgets.length === 0 ? (
-          <ListSkeleton count={4} />
-        ) : budgets.length === 0 ? (
-          <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200/80 dark:border-slate-800 text-center space-y-2 transition-colors">
-            <p className="text-xs text-slate-400 dark:text-slate-300 font-medium">Belum ada anggaran yang diatur untuk bulan ini.</p>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleCopyPreviousMonth}
+              disabled={copyLoading}
+              title="Salin anggaran dari bulan sebelumnya"
+              className="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-extrabold px-2.5 py-1.5 rounded-xl text-[11px] transition flex items-center gap-1 active:scale-95 cursor-pointer disabled:opacity-50"
+            >
+              {copyLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>Salin</span>
+            </button>
             <button
               type="button"
               onClick={() => {
                 setSelectedBudget(null);
                 setIsModalOpen(true);
               }}
-              className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+              className="bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs transition flex items-center gap-1 shadow-xs active:scale-95 cursor-pointer shrink-0"
             >
-              + Buat Batas Anggaran Pertama
+              <Plus className="w-3.5 h-3.5 stroke-3" />
+              <span>Atur Anggaran</span>
             </button>
+          </div>
+        </div>
+
+        {loading && budgets.length === 0 ? (
+          <ListSkeleton count={4} />
+        ) : budgets.length === 0 ? (
+          <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200/80 dark:border-slate-800 text-center space-y-3 transition-colors">
+            <p className="text-xs text-slate-400 dark:text-slate-300 font-medium">Belum ada anggaran yang diatur untuk bulan ini.</p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={handleCopyPreviousMonth}
+                disabled={copyLoading}
+                className="text-xs font-extrabold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer disabled:opacity-50"
+              >
+                {copyLoading ? 'Menyalin...' : 'Salin Anggaran Bulan Lalu'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedBudget(null);
+                  setIsModalOpen(true);
+                }}
+                className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+              >
+                + Buat Batas Anggaran Baru
+              </button>
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

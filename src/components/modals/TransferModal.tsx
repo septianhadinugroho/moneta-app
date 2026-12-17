@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, ArrowRightLeft, Wallet as WalletIcon, Calendar, FileText, AlertCircle, Check, Building2, Smartphone, Radio, Banknote, ArrowRight } from 'lucide-react';
+import { X, ArrowRightLeft, Wallet as WalletIcon, Calendar, FileText, AlertCircle, Check, ArrowRight } from 'lucide-react';
+import { getWalletTypeBadge } from '@/lib/walletUi';
 import api from '@/lib/api';
 import { combineLocalDateWithTime, formatLocalDateInput, formatRupiah } from '@/lib/utils';
 import CustomDropdown from '@/components/ui/CustomDropdown';
@@ -13,16 +14,6 @@ interface TransferModalProps {
   wallets: any[];
   onSuccess: () => void;
 }
-
-const getWalletTypeBadge = (type?: string) => {
-  switch (String(type || '').toUpperCase()) {
-    case 'BANK': return { icon: Building2, iconBg: 'bg-sky-500/20 text-sky-400' };
-    case 'E_WALLET': return { icon: Smartphone, iconBg: 'bg-purple-500/20 text-purple-400' };
-    case 'E_MONEY': return { icon: Radio, iconBg: 'bg-lime-500/20 text-lime-400' };
-    case 'CASH': return { icon: Banknote, iconBg: 'bg-emerald-500/20 text-emerald-400' };
-    default: return { icon: WalletIcon, iconBg: 'bg-slate-500/20 text-slate-400' };
-  }
-};
 
 export default function TransferModal({ isOpen, onClose, wallets, onSuccess }: TransferModalProps) {
   const [sourceWalletId, setSourceWalletId] = useState<string>('');

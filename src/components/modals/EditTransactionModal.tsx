@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { combineLocalDateWithTime, formatLocalDateInput } from '@/lib/utils';
 import { toast } from '@/lib/toast';
-import { X, Calendar, DollarSign, Wallet, Tag, Building2, Smartphone, Radio, Banknote, ArrowRightLeft } from 'lucide-react';
+import { X, Calendar, DollarSign, Wallet, Tag, ArrowRightLeft } from 'lucide-react';
+import { getWalletTypeBadge } from '@/lib/walletUi';
 import CustomDropdown from '@/components/ui/CustomDropdown';
 import AmountInput from '@/components/ui/AmountInput';
 
@@ -14,16 +15,6 @@ interface EditTransactionModalProps {
   transaction: any;
   onSuccess?: () => void;
 }
-
-const getWalletTypeBadge = (type?: string) => {
-  switch (String(type || '').toUpperCase()) {
-    case 'BANK': return { icon: Building2, iconBg: 'bg-sky-500/20 text-sky-400' };
-    case 'E_WALLET': return { icon: Smartphone, iconBg: 'bg-purple-500/20 text-purple-400' };
-    case 'E_MONEY': return { icon: Radio, iconBg: 'bg-lime-500/20 text-lime-400' };
-    case 'CASH': return { icon: Banknote, iconBg: 'bg-emerald-500/20 text-emerald-400' };
-    default: return { icon: Wallet, iconBg: 'bg-slate-500/20 text-slate-400' };
-  }
-};
 
 export default function EditTransactionModal({
   isOpen,

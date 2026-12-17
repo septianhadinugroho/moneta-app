@@ -1,8 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { X, DollarSign, Wallet, Building2, Smartphone, Radio, Banknote, Sparkles, Loader2, AlertCircle } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { X, DollarSign, Wallet, Sparkles, Loader2, AlertCircle, Camera } from 'lucide-react';
 import api from '@/lib/api';
+import { getWalletTypeBadge } from '@/lib/walletUi';
+import { toast } from '@/lib/toast';
 import {
   combineLocalDateWithTime,
   formatLocalDateInput,
@@ -26,16 +28,6 @@ interface TransactionModalProps {
 const getTodayString = () => formatLocalDateInput();
 const getYesterdayString = () => getYesterdayLocalDateInput();
 
-const getWalletTypeBadge = (type?: string) => {
-  switch (String(type || '').toUpperCase()) {
-    case 'BANK': return { icon: Building2, iconBg: 'bg-sky-500/20 text-sky-400' };
-    case 'E_WALLET': return { icon: Smartphone, iconBg: 'bg-purple-500/20 text-purple-400' };
-    case 'E_MONEY': return { icon: Radio, iconBg: 'bg-lime-500/20 text-lime-400' };
-    case 'CASH': return { icon: Banknote, iconBg: 'bg-emerald-500/20 text-emerald-400' };
-    default: return { icon: Wallet, iconBg: 'bg-slate-500/20 text-slate-400' };
-  }
-};
-
 export default function TransactionModal({
   isOpen,
   onClose,
@@ -57,6 +49,7 @@ export default function TransactionModal({
   const [isParsing, setIsParsing] = useState(false);
   const [aiLoadingText, setAiLoadingText] = useState('Proses...');
   const [aiError, setAiError] = useState<string | null>(null);
+  const receiptInputRef = useRef<HTMLInputElement>(null);
 
   const [isWalletOpen, setIsWalletOpen] = useState(false);
   const [isCreateCategoryOpen, setIsCreateCategoryOpen] = useState(false);
@@ -127,7 +120,56 @@ export default function TransactionModal({
     }
   }, [transactionToEdit, isOpen]);
 
-  // HANDLER AI PARSE
+  const compressReceiptImage = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1024;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const ratio = Math.min(maxDim / width, maxDim / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('Canvas tidak didukung'));
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.onerror = () => reject(new Error('Gagal membaca gambar struk'));
+        img.src = String(reader.result || '');
+      };
+      reader.onerror = () => reject(new Error('Gagal memuat file gambar'));
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const applyParsedAiResult = (parsed: any) => {
+    if (parsed.type) setType(parsed.type);
+    if (parsed.amount) setAmount(String(parsed.amount));
+    if (parsed.walletId) setWalletId(String(parsed.walletId));
+    if (parsed.categoryId) setCategoryId(String(parsed.categoryId));
+    if (parsed.notes) setNotes(parsed.notes);
+
+    if (parsed.date) {
+      setDate(parsed.date);
+      if (parsed.date === getTodayString()) setDateType('today');
+      else if (parsed.date === getYesterdayString()) setDateType('yesterday');
+      else setDateType('custom');
+    }
+
+    setFormErrors({});
+  };
+
+  // HANDLER AI PARSE TEKS
   const handleAiParse = async () => {
     if (!aiPrompt.trim()) return;
     setIsParsing(true);
@@ -143,22 +185,7 @@ export default function TransactionModal({
         text: aiPrompt,
         tzOffset: new Date().getTimezoneOffset(),
       });
-      const parsed = res.data.data;
-
-      if (parsed.type) setType(parsed.type);
-      if (parsed.amount) setAmount(String(parsed.amount));
-      if (parsed.walletId) setWalletId(String(parsed.walletId));
-      if (parsed.categoryId) setCategoryId(String(parsed.categoryId));
-      if (parsed.notes) setNotes(parsed.notes);
-
-      if (parsed.date) {
-        setDate(parsed.date);
-        if (parsed.date === getTodayString()) setDateType('today');
-        else if (parsed.date === getYesterdayString()) setDateType('yesterday');
-        else setDateType('custom');
-      }
-
-      setFormErrors({});
+      applyParsedAiResult(res.data.data || {});
     } catch (err: any) {
       console.error('Gagal mengekstrak teks transaksi:', err);
       const msg = err.response?.data?.message || 'Gagal mengurai teks. Coba gunakan frasa yang lebih jelas.';
@@ -166,6 +193,36 @@ export default function TransactionModal({
     } finally {
       clearTimeout(timer1);
       clearTimeout(timer2);
+      setIsParsing(false);
+    }
+  };
+
+  // HANDLER AI SCAN STRUK KAMERA / GALERI
+  const handleReceiptSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setIsParsing(true);
+    setAiError(null);
+    setServerError(null);
+    setAiLoadingText('Membaca struk...');
+
+    try {
+      const compressedBase64 = await compressReceiptImage(file);
+      const res = await api.post('/transactions/parse-ai', {
+        imageBase64: compressedBase64,
+        mimeType: 'image/jpeg',
+        text: aiPrompt.trim() || undefined,
+        tzOffset: new Date().getTimezoneOffset(),
+      });
+      applyParsedAiResult(res.data.data || {});
+      toast.success('Struk berhasil dibaca AI! Periksa kembali sebelum simpan.');
+    } catch (err: any) {
+      console.error('Gagal memindai struk:', err);
+      const msg = err.response?.data?.message || 'Gagal membaca struk. Pastikan foto cukup jelas.';
+      setAiError(msg);
+    } finally {
       setIsParsing(false);
     }
   };
@@ -290,6 +347,24 @@ export default function TransactionModal({
                     disabled={isParsing}
                     className="flex-1 min-w-0 px-2.5 py-1.5 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:opacity-60"
                   />
+                  <input
+                    ref={receiptInputRef}
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={handleReceiptSelected}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => receiptInputRef.current?.click()}
+                    disabled={isParsing}
+                    title="Scan / Foto Struk Belanja"
+                    aria-label="Scan Struk Belanja"
+                    className="p-1.5 bg-white dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-emerald-600 dark:text-emerald-400 rounded-xl transition active:scale-95 cursor-pointer shrink-0 disabled:opacity-50"
+                  >
+                    <Camera className="w-4 h-4" />
+                  </button>
                   <button
                     type="button"
                     onClick={handleAiParse}

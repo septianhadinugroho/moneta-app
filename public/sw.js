@@ -1,6 +1,6 @@
 // Moneta Service Worker: Static Asset Caching + Real Web Push Notifications
 
-const CACHE_NAME = 'moneta-static-v1';
+const CACHE_NAME = 'moneta-static-v2';
 const PRECACHE_URLS = ['/icon-192x192.png', '/icon-512x512.png', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -28,8 +28,9 @@ self.addEventListener('activate', (event) => {
 });
 
 function isStaticAsset(url) {
+  const isLocalDev = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
   return (
-    url.pathname.startsWith('/_next/static/') ||
+    (!isLocalDev && url.pathname.startsWith('/_next/static/')) ||
     url.pathname.startsWith('/icon-') ||
     url.pathname === '/favicon.ico' ||
     url.pathname === '/manifest.json'
