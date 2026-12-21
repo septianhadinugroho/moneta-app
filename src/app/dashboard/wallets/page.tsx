@@ -142,7 +142,10 @@ export default function WalletsPage() {
     <div className="p-4 sm:p-5 space-y-4 font-sans text-slate-900 dark:text-slate-100 transition-colors">
       
       {/* HEADER NET WORTH */}
-      <div className="bg-slate-900 dark:bg-slate-900/90 text-white p-5 rounded-3xl shadow-lg relative overflow-hidden space-y-3 border border-slate-800 transition-colors">
+      <div
+        style={{ '--stagger-index': 0 } as React.CSSProperties}
+        className="motion-stagger bg-slate-900 dark:bg-slate-900/90 text-white p-5 rounded-3xl shadow-lg relative overflow-hidden space-y-3 border border-slate-800 transition-colors"
+      >
         <div className="flex justify-between items-center gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider truncate">
@@ -190,7 +193,7 @@ export default function WalletsPage() {
       </div>
 
       {/* SECTION 1: CAROUSEL VIRTUAL CARDS (SNAP + DOTS) */}
-      <div className="space-y-2.5 pt-1">
+      <div style={{ '--stagger-index': 1 } as React.CSSProperties} className="motion-stagger space-y-2.5 pt-1">
         <div className="flex justify-between items-center px-0.5">
           <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <Wallet className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -248,7 +251,7 @@ export default function WalletsPage() {
 
       {/* SECTION 2: COMPACT LIST DI BAWAH CAROUSEL */}
       {wallets.length > 0 && (
-        <div className="space-y-2 pt-2">
+        <div style={{ '--stagger-index': 2 } as React.CSSProperties} className="motion-stagger space-y-2 pt-2">
           <h4 className="text-xs font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-0.5">
             Ringkasan Saldo Akun
           </h4>
@@ -258,7 +261,8 @@ export default function WalletsPage() {
               <div
                 key={w.id}
                 onClick={() => scrollToCard(idx)}
-                className={`p-3 flex items-center justify-between transition cursor-pointer ${
+                style={{ '--stagger-index': Math.min(idx + 3, 8) } as React.CSSProperties}
+                className={`motion-stagger pressable p-3 flex items-center justify-between transition cursor-pointer ${
                   activeIndex === idx
                     ? 'bg-emerald-50/40 dark:bg-emerald-950/20'
                     : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
@@ -315,8 +319,8 @@ export default function WalletsPage() {
 
       {/* MODAL KONFIRMASI HAPUS DOMPET */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200 font-sans">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-slate-100 dark:border-slate-800 space-y-4 text-slate-900 dark:text-slate-100 transition-colors">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs motion-backdrop font-sans">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-slate-100 dark:border-slate-800 space-y-4 text-slate-900 dark:text-slate-100 motion-modal transition-colors">
             <div className="flex items-center gap-3">
               <div className="p-2.5 bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 rounded-2xl shrink-0">
                 <AlertTriangle className="w-5 h-5" />

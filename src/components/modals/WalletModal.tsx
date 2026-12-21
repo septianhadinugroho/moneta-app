@@ -80,8 +80,8 @@ export default function WalletModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 font-sans text-slate-900 dark:text-slate-100">
-      <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-5 space-y-4 border border-slate-100 dark:border-slate-800 shadow-2xl relative animate-in fade-in zoom-in duration-150 transition-colors">
+    <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs motion-backdrop flex items-center justify-center p-4 z-50 font-sans text-slate-900 dark:text-slate-100">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-5 space-y-4 border border-slate-100 dark:border-slate-800 shadow-2xl relative motion-modal transition-colors">
         <div className="flex justify-between items-center">
           <h3 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
             <Wallet className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />

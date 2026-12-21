@@ -70,8 +70,8 @@ export default function TransactionDetailModal({
 
   return (
     <>
-      <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 font-sans">
-        <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-5 space-y-4 border border-slate-100 dark:border-slate-800 shadow-2xl relative animate-in fade-in zoom-in duration-150 text-slate-900 dark:text-slate-100 transition-colors">
+      <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs motion-backdrop flex items-center justify-center p-4 z-50 font-sans">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-5 space-y-4 border border-slate-100 dark:border-slate-800 shadow-2xl relative motion-modal text-slate-900 dark:text-slate-100 transition-colors">
           
           {/* HEADER MODAL */}
           <div className="flex justify-between items-center">

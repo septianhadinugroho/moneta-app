@@ -62,14 +62,15 @@ export default function QuickAccess({ user }: { user?: any }) {
 
       {/* GRID 3 KOLOM x 2 BARIS */}
       <div className="grid grid-cols-3 gap-2">
-        {shortcuts.map((item) => {
+        {shortcuts.map((item, idx) => {
           const Icon = item.icon;
           return (
             <Link
               key={item.href}
               href={item.href}
               aria-label={`Menu ${item.title}`}
-              className="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition active:scale-95 cursor-pointer group"
+              style={{ '--stagger-index': idx } as React.CSSProperties}
+              className="motion-stagger pressable flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 cursor-pointer group"
             >
               <div className={`p-1.5 rounded-lg border ${item.bg} group-hover:scale-105 transition-transform shrink-0`}>
                 <Icon className="w-3.5 h-3.5" />

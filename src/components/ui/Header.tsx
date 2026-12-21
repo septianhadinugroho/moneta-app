@@ -5,10 +5,11 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Bell } from 'lucide-react';
-import ThemeToggle from '@/components/ui/ThemeToggle';
+import { useNotifications } from '@/components/providers/NotificationProvider';
 
 export default function Header() {
   const pathname = usePathname();
+  const { unreadCount } = useNotifications();
   const [user, setUser] = useState<any>(null);
   const [imgError, setImgError] = useState(false);
 
@@ -46,18 +47,21 @@ export default function Header() {
         <div className="flex items-center space-x-2">
           <Link
             href="/dashboard/notifications"
-            aria-label="Pengaturan Notifikasi"
-            title="Pengaturan Notifikasi"
-            className={`p-2 rounded-xl transition-all active:scale-95 border shadow-xs ${
+            aria-label="Pusat Notifikasi"
+            title="Pusat Notifikasi"
+            className={`pressable relative p-2 rounded-xl transition-all border shadow-xs ${
               pathname === '/dashboard/notifications'
                 ? 'bg-emerald-600 text-white border-emerald-600'
                 : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
             }`}
           >
             <Bell className="w-4 h-4 stroke-[2.3]" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center border-2 border-white dark:border-slate-900 shadow-xs leading-none">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
           </Link>
-
-          <ThemeToggle />
 
           <Link 
             href="/dashboard/profile" 

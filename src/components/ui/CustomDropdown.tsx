@@ -81,9 +81,9 @@ export default function CustomDropdown({
         />
       </button>
 
-      {/* DROPDOWN MENU FLOATING */}
+      {/* DROPDOWN MENU FLOATING (Origin dari tombol trigger) */}
       {isOpen && (
-        <div className="absolute left-0 right-0 top-full mt-1.5 bg-slate-800 dark:bg-slate-800 border border-slate-700 dark:border-slate-700/90 rounded-2xl shadow-2xl z-50 max-h-44 overflow-y-auto p-1.5 animate-in fade-in zoom-in-95 duration-100 scrollbar-thin scrollbar-thumb-slate-600 scrollbar-track-transparent">
+        <div className="motion-dropdown absolute left-0 right-0 top-full mt-1.5 bg-slate-800 dark:bg-slate-800 border border-slate-700 dark:border-slate-700/90 rounded-2xl shadow-2xl z-50 max-h-44 overflow-y-auto p-1.5 scrollbar-thin scrollbar-thumb-slate-600 scrollbar-track-transparent">
           {options.length === 0 ? (
             <div className="p-2.5 text-center text-slate-400 font-medium text-xs">
               Pilihan tidak tersedia

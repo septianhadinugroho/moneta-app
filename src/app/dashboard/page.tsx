@@ -104,7 +104,10 @@ export default function DashboardPage() {
     <div className="p-4 sm:p-5 space-y-4 font-sans text-slate-900 dark:text-slate-100 transition-colors duration-200">
       
       {/* 1. GREETING & DATE HEADER (High-Contrast Text) */}
-      <div className="flex items-center justify-between px-0.5">
+      <div
+        style={{ '--stagger-index': 0 } as React.CSSProperties}
+        className="motion-stagger flex items-center justify-between px-0.5"
+      >
         <div>
           <h1 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
             {greeting}{firstName ? `, ${firstName}` : ''} 👋
@@ -127,36 +130,44 @@ export default function DashboardPage() {
       <BudgetWarningBanner budgets={budgets} />
 
       {/* 4. SUMMARY CARDS */}
-      <SummaryCards
-        totalNetWorth={totalNetWorth}
-        monthlySummary={monthlySummary}
-        period={data?.period}
-      />
+      <div style={{ '--stagger-index': 1 } as React.CSSProperties} className="motion-stagger">
+        <SummaryCards
+          totalNetWorth={totalNetWorth}
+          monthlySummary={monthlySummary}
+          period={data?.period}
+        />
+      </div>
 
       {/* 5. QUICK ACCESS FITUR */}
-      <QuickAccess user={data?.user} />
+      <div style={{ '--stagger-index': 2 } as React.CSSProperties} className="motion-stagger">
+        <QuickAccess user={data?.user} />
+      </div>
 
       {/* 6. TRANSAKSI TERAKHIR */}
-      <RecentTx
-        transactions={recentTransactions}
-        onRefresh={fetchDashboardData}
-      />
+      <div style={{ '--stagger-index': 3 } as React.CSSProperties} className="motion-stagger">
+        <RecentTx
+          transactions={recentTransactions}
+          onRefresh={fetchDashboardData}
+        />
+      </div>
 
       {/* 7. CHART KATEGORI (DYNAMICALLY LOADED) */}
       {(data?.expenseCategoryBreakdown || data?.incomeCategoryBreakdown) && (
-        <ExpenseChart
-          expenseCategories={data.expenseCategoryBreakdown || []}
-          incomeCategories={data.incomeCategoryBreakdown || []}
-          period={data?.period}
-          onPeriodChange={async (month, year) => {
-            try {
-              const res = await api.get('/dashboard/summary', { params: { month, year } });
-              setData(res.data.data || res.data || {});
-            } catch (err) {
-              console.error('Gagal mengubah periode grafik:', err);
-            }
-          }}
-        />
+        <div style={{ '--stagger-index': 4 } as React.CSSProperties} className="motion-stagger">
+          <ExpenseChart
+            expenseCategories={data.expenseCategoryBreakdown || []}
+            incomeCategories={data.incomeCategoryBreakdown || []}
+            period={data?.period}
+            onPeriodChange={async (month, year) => {
+              try {
+                const res = await api.get('/dashboard/summary', { params: { month, year } });
+                setData(res.data.data || res.data || {});
+              } catch (err) {
+                console.error('Gagal mengubah periode grafik:', err);
+              }
+            }}
+          />
+        </div>
       )}
     </div>
   );

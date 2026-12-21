@@ -91,8 +91,8 @@ export default function PayDebtModal({ isOpen, onClose, debt, onSuccess }: PayDe
   };
 
   return (
-    <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs font-sans text-slate-900 dark:text-slate-100">
-      <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 max-w-sm w-full border border-slate-100 dark:border-slate-800 shadow-2xl space-y-4">
+    <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs motion-backdrop font-sans text-slate-900 dark:text-slate-100">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 max-w-sm w-full border border-slate-100 dark:border-slate-800 shadow-2xl space-y-4 motion-modal">
         <div className="flex justify-between items-center pb-2 border-b border-slate-100 dark:border-slate-800">
           <h2 className="text-sm font-black text-slate-900 dark:text-white">
             {debt.type === 'LOAN' ? 'Terima Pelunasan / Cicilan' : 'Bayar Utang / Cicilan'}

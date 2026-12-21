@@ -53,7 +53,7 @@ export default function RecentTx({
           </p>
         ) : (
           <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
-            {transactions.map((tx: any) => {
+            {transactions.map((tx: any, idx: number) => {
               const txType = String(tx.type || '').toUpperCase();
               const isTransfer = txType === 'TRANSFER';
               const isIncome = txType === 'INCOME';
@@ -69,7 +69,8 @@ export default function RecentTx({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') setSelectedTx(tx);
                   }}
-                  className="py-2.5 flex justify-between items-center cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 px-1.5 rounded-xl transition group"
+                  style={{ '--stagger-index': Math.min(idx, 5) } as React.CSSProperties}
+                  className="motion-stagger pressable py-2.5 flex justify-between items-center cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 px-1.5 rounded-xl group"
                 >
                   <div className="flex items-center space-x-3 min-w-0 pr-2">
                     {/* IKON KATEGORI KUSTOM ATAU TIPE TRANSAKSI */}

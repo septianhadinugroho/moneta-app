@@ -70,6 +70,7 @@ const MENU_GROUPS = [
 ];
 
 export default function MenuNavigation({ user: _user }: MenuNavigationProps) {
+  let itemCounter = 0;
   return (
     <div className="space-y-4 font-sans">
       {MENU_GROUPS.map((group) => (
@@ -80,11 +81,13 @@ export default function MenuNavigation({ user: _user }: MenuNavigationProps) {
           <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl divide-y divide-slate-100 dark:divide-slate-800/80 shadow-2xs overflow-hidden">
             {group.items.map((item) => {
               const Icon = item.icon;
+              const staggerIdx = itemCounter++;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition group"
+                  style={{ '--stagger-index': Math.min(staggerIdx, 7) } as React.CSSProperties}
+                  className="motion-stagger pressable flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/70 group"
                 >
                   <div className="flex items-center space-x-3 min-w-0">
                     <div className={`p-2 rounded-xl ${item.bg} group-hover:scale-105 transition-transform shrink-0`}>

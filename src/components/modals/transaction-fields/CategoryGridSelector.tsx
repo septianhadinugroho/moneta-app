@@ -10,6 +10,7 @@ interface CategoryGridSelectorProps {
   onSearchChange: (val: string) => void;
   onSelectCategory: (id: string) => void;
   onOpenCreateCategory?: () => void; // Trigger modal buat kategori
+  loading?: boolean;
   error?: string;
 }
 
@@ -20,6 +21,7 @@ export default function CategoryGridSelector({
   onSearchChange,
   onSelectCategory,
   onOpenCreateCategory,
+  loading = false,
   error,
 }: CategoryGridSelectorProps) {
   const searchedCategories = categories.filter((cat) =>
@@ -63,8 +65,20 @@ export default function CategoryGridSelector({
         />
       )}
 
-      {/* SKENARIO 1: BELUM ADA KATEGORI SAMA SEKALI (EMPTY STATE) */}
-      {categories.length === 0 ? (
+      {/* SKENARIO 0: SEDANG MEMUAT KATEGORI (SKELETON) */}
+      {loading && categories.length === 0 ? (
+        <div className="grid grid-cols-3 gap-1.5">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="flex flex-col items-center justify-center p-2 rounded-xl border border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 animate-pulse"
+            >
+              <div className="w-7 h-7 rounded-lg bg-slate-200 dark:bg-slate-700 mb-1" />
+              <div className="w-12 h-2.5 rounded-full bg-slate-200 dark:bg-slate-700" />
+            </div>
+          ))}
+        </div>
+      ) : categories.length === 0 ? (
         <div className="p-3.5 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl text-center space-y-1.5 bg-slate-50/50 dark:bg-slate-900/50">
           <Tag className="w-5 h-5 text-indigo-500 mx-auto" />
           <p className="text-xs font-extrabold text-slate-700 dark:text-slate-300">Belum Ada Kategori</p>

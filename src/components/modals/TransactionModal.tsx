@@ -58,6 +58,7 @@ export default function TransactionModal({
 
   const [wallets, setWallets] = useState<any[]>(initialWallets || []);
   const [categories, setCategories] = useState<any[]>([]);
+  const [loadingCategories, setLoadingCategories] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -86,6 +87,7 @@ export default function TransactionModal({
     setAiPrompt('');
 
     const fetchModalData = async () => {
+      setLoadingCategories(true);
       try {
         const [wRes, cRes] = await Promise.all([
           api.get('/wallets'),
@@ -95,6 +97,8 @@ export default function TransactionModal({
         setCategories(cRes.data.data || []);
       } catch (err) {
         console.error('Gagal mengambil data wallet/kategori:', err);
+      } finally {
+        setLoadingCategories(false);
       }
     };
 
@@ -290,10 +294,10 @@ export default function TransactionModal({
   return (
     <>
       {/* OVERLAY / BACKDROP DENGAN Z-INDEX TINGGI (z-50) */}
-      <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50 font-sans text-slate-900 dark:text-slate-100">
+      <div className="motion-backdrop fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50 font-sans text-slate-900 dark:text-slate-100">
         
-        {/* CONTAINER MODAL DENGAN OVERFLOW UNIFIED */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full border border-slate-100 dark:border-slate-800 shadow-2xl relative max-h-[90vh] overflow-y-auto custom-scrollbar flex flex-col transition-colors">
+        {/* CONTAINER MODAL (Origin dari tombol + di bawah) */}
+        <div className="motion-sheet-bottom bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full border border-slate-100 dark:border-slate-800 shadow-2xl relative max-h-[90vh] overflow-y-auto custom-scrollbar flex flex-col transition-colors">
           
           {/* HEADER MODAL FIX STICKY & SOLID BACKGROUND (z-20 agar menutup isi scroll) */}
           <div className="sticky top-0 bg-white dark:bg-slate-900 px-5 pt-4 pb-3 z-20 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center shrink-0">
@@ -457,6 +461,7 @@ export default function TransactionModal({
                   setFormErrors((p) => ({ ...p, categoryId: '' }));
                 }}
                 onOpenCreateCategory={() => setIsCreateCategoryOpen(true)}
+                loading={loadingCategories}
                 error={formErrors.categoryId}
               />
 

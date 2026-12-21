@@ -32,6 +32,137 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* ============================================================
+   MONETA MOTION SYSTEM (Ease-out, Stagger, Press-Spring, Origin)
+   ============================================================ */
+@keyframes monetaFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes monetaFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes monetaModalIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes monetaSheetUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes monetaDropdownIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Staggered list item entrance: 240ms ease-out + ~45ms jeda per item */
+.motion-stagger {
+  opacity: 0;
+  animation: monetaFadeUp 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: calc(var(--stagger-index, 0) * 45ms);
+  will-change: transform, opacity;
+}
+
+.motion-enter {
+  opacity: 0;
+  animation: monetaFadeUp 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.motion-backdrop {
+  animation: monetaFadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.motion-modal {
+  transform-origin: center;
+  animation: monetaModalIn 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.motion-sheet-bottom {
+  transform-origin: bottom center;
+  animation: monetaSheetUp 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.motion-dropdown {
+  transform-origin: top center;
+  animation: monetaDropdownIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Press scale 0.96 + spring balik */
+.pressable {
+  transition: scale 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pressable:active:not(:disabled) {
+  scale: 0.96;
+}
+
+/* Global tactile spring press pada tombol interaktif */
+button:not(:disabled),
+[role="button"] {
+  transition-property: scale, transform, background-color, border-color, color, opacity, box-shadow;
+  transition-duration: 220ms;
+  transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+button:not(:disabled):active,
+[role="button"]:active {
+  scale: 0.96;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-stagger,
+  .motion-enter,
+  .motion-backdrop,
+  .motion-modal,
+  .motion-sheet-bottom,
+  .motion-dropdown {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .pressable,
+  button,
+  [role="button"] {
+    transition: none !important;
+  }
+}
+
 /* Hide default browser password reveal button */
 input::-ms-reveal,
 input::-ms-clear {

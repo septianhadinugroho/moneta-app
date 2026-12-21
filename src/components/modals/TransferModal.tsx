@@ -97,8 +97,8 @@ export default function TransferModal({ isOpen, onClose, wallets, onSuccess }: T
   };
 
   return (
-    <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200 font-sans text-slate-900 dark:text-slate-100">
-      <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 max-w-sm w-full shadow-2xl border border-slate-100 dark:border-slate-800 space-y-4 animate-in zoom-in-95 duration-200 transition-colors">
+    <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs motion-backdrop font-sans text-slate-900 dark:text-slate-100">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 max-w-sm w-full shadow-2xl border border-slate-100 dark:border-slate-800 space-y-4 motion-modal transition-colors">
         
         {/* HEADER MODAL */}
         <div className="flex justify-between items-center pb-2 border-b border-slate-100 dark:border-slate-800">

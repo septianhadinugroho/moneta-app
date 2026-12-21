@@ -64,8 +64,8 @@ export default function ConfirmModal({
   const styles = getVariantStyles();
 
   return (
-    <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 z-100 animate-in fade-in duration-150 font-sans text-slate-900 dark:text-slate-100">
-      <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-xs w-full p-5 space-y-4 shadow-2xl border border-slate-100 dark:border-slate-800 relative animate-in zoom-in-95 duration-150 transition-colors">
+    <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 z-100 motion-backdrop font-sans text-slate-900 dark:text-slate-100">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-xs w-full p-5 space-y-4 shadow-2xl border border-slate-100 dark:border-slate-800 relative motion-modal transition-colors">
         
         {/* CLOSE BUTTON */}
         <button

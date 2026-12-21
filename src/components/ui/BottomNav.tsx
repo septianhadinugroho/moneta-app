@@ -28,7 +28,7 @@ export default function BottomNav({ onOpenTxModal }: { onOpenTxModal?: () => voi
         {/* 1. Dasbor */}
         <Link
           href="/dashboard"
-          className={`flex flex-col items-center space-y-1 transition ${
+          className={`pressable flex flex-col items-center space-y-1 transition ${
             pathname === '/dashboard'
               ? 'text-emerald-600 dark:text-emerald-400 font-black'
               : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-semibold'
@@ -41,7 +41,7 @@ export default function BottomNav({ onOpenTxModal }: { onOpenTxModal?: () => voi
         {/* 2. Riwayat */}
         <Link
           href="/dashboard/transactions"
-          className={`flex flex-col items-center space-y-1 transition ${
+          className={`pressable flex flex-col items-center space-y-1 transition ${
             pathname === '/dashboard/transactions'
               ? 'text-emerald-600 dark:text-emerald-400 font-black'
               : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-semibold'
@@ -67,7 +67,7 @@ export default function BottomNav({ onOpenTxModal }: { onOpenTxModal?: () => voi
         {/* 4. Dompet */}
         <Link
           href="/dashboard/wallets"
-          className={`flex flex-col items-center space-y-1 transition ${
+          className={`pressable flex flex-col items-center space-y-1 transition ${
             pathname === '/dashboard/wallets'
               ? 'text-emerald-600 dark:text-emerald-400 font-black'
               : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-semibold'
@@ -80,7 +80,7 @@ export default function BottomNav({ onOpenTxModal }: { onOpenTxModal?: () => voi
         {/* 5. Fitur (Menu Hub) */}
         <Link
           href="/dashboard/menu"
-          className={`flex flex-col items-center space-y-1 transition ${
+          className={`pressable flex flex-col items-center space-y-1 transition ${
             isFeatureSubRoute
               ? 'text-emerald-600 dark:text-emerald-400 font-black'
               : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-semibold'

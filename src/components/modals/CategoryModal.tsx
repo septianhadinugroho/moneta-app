@@ -94,8 +94,8 @@ export default function CategoryModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 z-100 font-sans text-slate-900 dark:text-slate-100">
-      <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-5 space-y-4 border border-slate-100 dark:border-slate-800 shadow-2xl relative animate-in fade-in zoom-in-95 duration-150 max-h-[85vh] flex flex-col transition-colors">
+    <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs motion-backdrop flex items-center justify-center p-4 z-100 font-sans text-slate-900 dark:text-slate-100">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-5 space-y-4 border border-slate-100 dark:border-slate-800 shadow-2xl relative motion-modal max-h-[85vh] flex flex-col transition-colors">
         
         {/* HEADER */}
         <div className="flex justify-between items-center shrink-0 border-b border-slate-100 dark:border-slate-800 pb-3">
