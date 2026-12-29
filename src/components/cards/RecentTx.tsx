@@ -1,22 +1,16 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { formatRupiah } from '@/lib/utils';
 import { History, ArrowUpRight, ArrowDownLeft, ArrowRightLeft, ChevronRight } from 'lucide-react';
 import CategoryIcon from '@/components/ui/CategoryIcon';
-import TransactionDetailModal from '@/components/modals/TransactionDetailModal';
-import EditTransactionModal from '@/components/modals/EditTransactionModal';
 
 export default function RecentTx({
   transactions = [],
-  onRefresh,
 }: {
   transactions?: any[];
   onRefresh?: () => void;
 }) {
-  const [selectedTx, setSelectedTx] = useState<any>(null);
-  const [editingTx, setEditingTx] = useState<any>(null);
 
   const formatDate = (rawDate: string) => {
     if (!rawDate) return '';
@@ -61,14 +55,9 @@ export default function RecentTx({
               const catColor = tx.category?.color;
 
               return (
-                <div
+                <Link
                   key={tx.id}
-                  onClick={() => setSelectedTx(tx)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') setSelectedTx(tx);
-                  }}
+                  href={`/dashboard/transactions/${tx.id}`}
                   style={{ '--stagger-index': Math.min(idx, 5) } as React.CSSProperties}
                   className="motion-stagger pressable py-2.5 flex justify-between items-center cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 px-1.5 rounded-xl group"
                 >
@@ -131,38 +120,12 @@ export default function RecentTx({
                     </span>
                     <ChevronRight className="w-4 h-4 text-slate-400 dark:text-slate-300 group-hover:text-slate-700 dark:group-hover:text-slate-300 transition" />
                   </div>
-                </div>
+                </Link>
               );
             })}
           </div>
         )}
       </section>
-
-      {/* MODAL DETAIL */}
-      {selectedTx && (
-        <TransactionDetailModal
-          isOpen={Boolean(selectedTx)}
-          onClose={() => setSelectedTx(null)}
-          transaction={selectedTx}
-          onSuccess={onRefresh}
-          onEditClick={(tx) => {
-            setSelectedTx(null);
-            setEditingTx(tx);
-          }}
-        />
-      )}
-
-      {/* MODAL EDIT */}
-      {editingTx && (
-        <EditTransactionModal
-          isOpen={Boolean(editingTx)}
-          onClose={() => setEditingTx(null)}
-          transaction={editingTx}
-          onSuccess={() => {
-            if (onRefresh) onRefresh();
-          }}
-        />
-      )}
     </>
   );
 }

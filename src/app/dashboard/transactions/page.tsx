@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import Link from 'next/link';
 import api from '@/lib/api';
 import { formatRupiah } from '@/lib/utils';
 import { onDashboardRefresh } from '@/lib/refreshBus';
@@ -17,8 +18,6 @@ import {
   Calendar
 } from 'lucide-react';
 import CategoryIcon from '@/components/ui/CategoryIcon';
-import TransactionDetailModal from '@/components/modals/TransactionDetailModal';
-import EditTransactionModal from '@/components/modals/EditTransactionModal';
 import TransactionFilterDrawer from '@/components/transactions/TransactionFilterDrawer';
 import { ListSkeleton } from '@/components/ui/Skeletons';
 
@@ -46,10 +45,6 @@ export default function TransactionsPage() {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [typeFilter, setTypeFilter] = useState<'ALL' | 'EXPENSE' | 'INCOME'>('ALL');
-
-  // Modal States
-  const [selectedTx, setSelectedTx] = useState<any>(null);
-  const [editingTx, setEditingTx] = useState<any>(null);
 
   const activeFilterCount = 
     (selectedWallet ? 1 : 0) + 
@@ -326,9 +321,9 @@ export default function TransactionsPage() {
                   const catColor = tx.category?.color;
 
                   return (
-                    <div
+                    <Link
                       key={tx.id}
-                      onClick={() => setSelectedTx(tx)}
+                      href={`/dashboard/transactions/${tx.id}`}
                       style={{ '--stagger-index': Math.min(idx, 8) } as React.CSSProperties}
                       className="motion-stagger pressable p-3 sm:p-3.5 flex justify-between items-center cursor-pointer hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition group active:bg-slate-100/50 dark:active:bg-slate-800"
                     >
@@ -392,7 +387,7 @@ export default function TransactionsPage() {
                         </span>
                         <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-300 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition" />
                       </div>
-                    </div>
+                    </Link>
                   );
                 })}
               </div>
@@ -436,25 +431,6 @@ export default function TransactionsPage() {
           fetchTransactions(1);
         }}
         onReset={handleResetFilter}
-      />
-
-      {/* MODAL DETAIL & EDIT TRANSAKSI */}
-      <TransactionDetailModal
-        isOpen={Boolean(selectedTx)}
-        onClose={() => setSelectedTx(null)}
-        transaction={selectedTx}
-        onSuccess={() => fetchTransactions(1)}
-        onEditClick={(tx) => {
-          setSelectedTx(null);
-          setEditingTx(tx);
-        }}
-      />
-
-      <EditTransactionModal
-        isOpen={Boolean(editingTx)}
-        onClose={() => setEditingTx(null)}
-        transaction={editingTx}
-        onSuccess={() => fetchTransactions(1)}
       />
     </div>
   );

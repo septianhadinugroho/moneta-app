@@ -14,6 +14,7 @@ import {
   BarChart3,
   ChevronRight,
   BellOff,
+  Trash2,
 } from 'lucide-react';
 import api from '@/lib/api';
 import { toast } from '@/lib/toast';
@@ -150,7 +151,6 @@ export default function NotificationsPage() {
   }, [notifications, activeFilter]);
 
   const handleOpenNotification = async (notif: AppNotification) => {
-    setSelectedNotification(notif);
     if (!notif.isRead) {
       setNotifications((prev) =>
         prev.map((item) => (item.id === notif.id ? { ...item, isRead: true } : item))
@@ -166,6 +166,19 @@ export default function NotificationsPage() {
         // Ignore silent read error
       }
     }
+
+    const txId = notif.metadata?.transactionId;
+    const targetUrl =
+      notif.type === 'TRANSACTION' && txId
+        ? `/dashboard/transactions/${txId}`
+        : notif.actionUrl;
+
+    if (targetUrl) {
+      router.push(targetUrl);
+      return;
+    }
+
+    setSelectedNotification(notif);
   };
 
   const handleMarkAllRead = async () => {
@@ -322,10 +335,14 @@ export default function NotificationsPage() {
                 const style = TYPE_STYLE[notif.type] || TYPE_STYLE.SYSTEM;
                 const Icon = style.icon;
                 return (
-                  <button
+                  <div
                     key={notif.id}
-                    type="button"
                     onClick={() => handleOpenNotification(notif)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') handleOpenNotification(notif);
+                    }}
                     style={{ '--stagger-index': Math.min(idx, 8) } as React.CSSProperties}
                     className={`motion-stagger pressable w-full text-left p-3.5 flex items-start gap-3 transition cursor-pointer ${
                       notif.isRead
@@ -360,8 +377,22 @@ export default function NotificationsPage() {
                       </p>
                     </div>
 
-                    <ChevronRight className="w-4 h-4 text-slate-400 dark:text-slate-400 shrink-0 self-center" />
-                  </button>
+                    <div className="flex items-center gap-1 shrink-0 self-center">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setDeleteTargetId(notif.id);
+                        }}
+                        aria-label="Hapus Notifikasi"
+                        title="Hapus Notifikasi"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                      <ChevronRight className="w-4 h-4 text-slate-400 dark:text-slate-400" />
+                    </div>
+                  </div>
                 );
               })}
             </div>
