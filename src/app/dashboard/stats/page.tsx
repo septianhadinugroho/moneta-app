@@ -9,7 +9,11 @@ import {
   BarChart3, 
   Calendar, 
   AlertCircle,
-  Loader2 
+  Loader2,
+  Sparkles,
+  Lightbulb,
+  Clock,
+  Trash2,
 } from 'lucide-react';
 import { 
   PieChart, 
@@ -79,6 +83,17 @@ export default function StatsPage() {
     { month: number; income: number; expense: number }[]
   >([]);
   const [budgets, setBudgets] = useState<any[]>([]);
+  const [aiInsight, setAiInsight] = useState<{
+    status: 'HEALTHY' | 'WARNING' | 'CRITICAL' | string;
+    headline: string;
+    insights: string[];
+    savingTip: string;
+    analyzedAt?: string;
+  } | null>(null);
+  const [loadingAi, setLoadingAi] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+
+  const aiStorageKey = `moneta_ai_insight_${selectedYear}_${selectedMonth}`;
 
   const fetchStats = async () => {
     setLoading(true);
@@ -108,9 +123,56 @@ export default function StatsPage() {
   };
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem(aiStorageKey);
+      setAiInsight(saved ? JSON.parse(saved) : null);
+    } catch {
+      setAiInsight(null);
+    }
+    setAiError(null);
     fetchStats();
     return onDashboardRefresh(fetchStats);
-  }, [selectedMonth, selectedYear]);
+  }, [selectedMonth, selectedYear, aiStorageKey]);
+
+  const handleAnalyzeAi = async () => {
+    if (loadingAi) return;
+    setLoadingAi(true);
+    setAiError(null);
+    try {
+      const res = await api.post('/dashboard/ai-insight', {
+        month: selectedMonth,
+        year: selectedYear,
+        tzOffset: new Date().getTimezoneOffset(),
+      });
+      const data = res.data?.data;
+      if (data) {
+        const withTimestamp = {
+          ...data,
+          analyzedAt: new Date().toISOString(),
+        };
+        setAiInsight(withTimestamp);
+        try {
+          localStorage.setItem(aiStorageKey, JSON.stringify(withTimestamp));
+        } catch {
+          // Ignore storage quota error
+        }
+      }
+    } catch (err: any) {
+      setAiError(err.response?.data?.message || 'Gagal memuat analisis AI.');
+    } finally {
+      setLoadingAi(false);
+    }
+  };
+
+  const handleClearAiInsight = () => {
+    setAiInsight(null);
+    setAiError(null);
+    try {
+      localStorage.removeItem(aiStorageKey);
+    } catch {
+      // Ignore storage error
+    }
+  };
 
   // Options Dropdown
   const monthOptions = MONTH_NAMES.map((m, idx) => ({ id: String(idx + 1), name: m }));
@@ -181,6 +243,132 @@ export default function StatsPage() {
               month={selectedMonth}
               year={selectedYear}
             />
+          </div>
+
+          {/* 0B. AI FINANCIAL INSIGHT CARD */}
+          <div
+            style={{ '--stagger-index': 1 } as React.CSSProperties}
+            className="motion-stagger bg-white dark:bg-slate-900 p-4 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/50 shadow-2xs space-y-3"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="p-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 shrink-0">
+                  <Sparkles className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <h2 className="text-xs font-black text-slate-900 dark:text-white truncate">
+                    Evaluasi Keuangan AI
+                  </h2>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-300 font-medium truncate">
+                    Insight & saran hemat {MONTH_NAMES[selectedMonth - 1]} {selectedYear}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                {aiInsight && (
+                  <button
+                    type="button"
+                    onClick={handleClearAiInsight}
+                    aria-label="Hapus Analisis AI"
+                    title="Hapus Analisis AI"
+                    className="pressable p-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200/80 dark:border-rose-900/60 hover:bg-rose-100 dark:hover:bg-rose-950/60 transition cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleAnalyzeAi}
+                  disabled={loadingAi}
+                  className="pressable px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-[11px] font-black flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-60"
+                >
+                  {loadingAi ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Sparkles className="w-3.5 h-3.5" />
+                  )}
+                  <span>{loadingAi ? 'Menganalisis...' : aiInsight ? 'Analisis Ulang' : 'Analisis AI Bulan Ini'}</span>
+                </button>
+              </div>
+            </div>
+
+            {aiError && (
+              <div className="p-2.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-xl text-[11px] font-bold text-rose-600 dark:text-rose-400">
+                {aiError}
+              </div>
+            )}
+
+            {loadingAi && !aiInsight && (
+              <div className="space-y-2 animate-pulse pt-1">
+                <div className="h-3.5 w-3/4 rounded-full bg-slate-200 dark:bg-slate-800" />
+                <div className="h-2.5 w-full rounded-full bg-slate-200 dark:bg-slate-800" />
+                <div className="h-2.5 w-5/6 rounded-full bg-slate-200 dark:bg-slate-800" />
+              </div>
+            )}
+
+            {aiInsight && (
+              <div className="space-y-2.5 pt-1 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-xs font-extrabold text-slate-900 dark:text-white leading-snug">
+                    {aiInsight.headline}
+                  </p>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[9px] font-black border shrink-0 ${
+                      aiInsight.status === 'CRITICAL'
+                        ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
+                        : aiInsight.status === 'WARNING'
+                        ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                        : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                    }`}
+                  >
+                    {aiInsight.status === 'CRITICAL'
+                      ? 'Perlu Perhatian'
+                      : aiInsight.status === 'WARNING'
+                      ? 'Waspada'
+                      : 'Sehat'}
+                  </span>
+                </div>
+
+                <ul className="space-y-1.5">
+                  {aiInsight.insights.map((point, idx) => (
+                    <li
+                      key={idx}
+                      className="text-[11px] text-slate-600 dark:text-slate-300 font-medium flex items-start gap-2 leading-relaxed"
+                    >
+                      <span className="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[9px] font-black flex items-center justify-center shrink-0 mt-0.5">
+                        {idx + 1}
+                      </span>
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="p-2.5 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 rounded-xl flex items-start gap-2">
+                  <Lightbulb className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                  <p className="text-[11px] text-amber-900 dark:text-amber-200 font-bold leading-relaxed">
+                    {aiInsight.savingTip}
+                  </p>
+                </div>
+
+                {aiInsight.analyzedAt && (
+                  <p className="text-[10px] text-slate-400 dark:text-slate-400 font-semibold flex items-center gap-1 pt-0.5">
+                    <Clock className="w-3 h-3 shrink-0" />
+                    <span>
+                      Terakhir dianalisis:{' '}
+                      {new Date(aiInsight.analyzedAt).toLocaleString('id-ID', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}{' '}
+                      WIB
+                    </span>
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           {/* 1. PIE CHART SECTION */}

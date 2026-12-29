@@ -8,6 +8,7 @@ import { toast } from '@/lib/toast';
 import {
   combineLocalDateWithTime,
   formatLocalDateInput,
+  formatRupiah,
   getYesterdayLocalDateInput,
 } from '@/lib/utils';
 import CustomDropdown from '@/components/ui/CustomDropdown';
@@ -60,6 +61,8 @@ export default function TransactionModal({
   const [categories, setCategories] = useState<any[]>([]);
   const [loadingCategories, setLoadingCategories] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [multiAiItems, setMultiAiItems] = useState<any[]>([]);
+  const [savingMulti, setSavingMulti] = useState(false);
 
   useEffect(() => {
     if (isOpen) document.body.style.overflow = 'hidden';
@@ -85,6 +88,7 @@ export default function TransactionModal({
     setAiError(null);
     setCategorySearch('');
     setAiPrompt('');
+    setMultiAiItems([]);
 
     const fetchModalData = async () => {
       setLoadingCategories(true);
@@ -173,6 +177,37 @@ export default function TransactionModal({
     setFormErrors({});
   };
 
+  const handleAiResponseItems = (resData: any) => {
+    const items =
+      Array.isArray(resData?.items) && resData.items.length > 0
+        ? resData.items
+        : resData?.data
+        ? [resData.data]
+        : [];
+
+    if (items.length > 1) {
+      const defaultWalletId = wallets[0]?.id ? String(wallets[0].id) : '';
+      setMultiAiItems(
+        items.map((item: any, idx: number) => ({
+          _key: `${Date.now()}-${idx}`,
+          type: String(item.type || 'EXPENSE').toUpperCase() === 'INCOME' ? 'INCOME' : 'EXPENSE',
+          amount: Number(item.amount || 0),
+          walletId: item.walletId ? String(item.walletId) : defaultWalletId,
+          categoryId: item.categoryId ? String(item.categoryId) : '',
+          date: item.date || getTodayString(),
+          notes: item.notes || '',
+        }))
+      );
+      toast.success(`${items.length} transaksi terdeteksi! Periksa lalu klik Simpan Semua.`);
+      return;
+    }
+
+    setMultiAiItems([]);
+    if (items[0]) {
+      applyParsedAiResult(items[0]);
+    }
+  };
+
   // HANDLER AI PARSE TEKS
   const handleAiParse = async () => {
     if (!aiPrompt.trim()) return;
@@ -189,7 +224,7 @@ export default function TransactionModal({
         text: aiPrompt,
         tzOffset: new Date().getTimezoneOffset(),
       });
-      applyParsedAiResult(res.data.data || {});
+      handleAiResponseItems(res.data);
     } catch (err: any) {
       console.error('Gagal mengekstrak teks transaksi:', err);
       const msg = err.response?.data?.message || 'Gagal mengurai teks. Coba gunakan frasa yang lebih jelas.';
@@ -220,14 +255,50 @@ export default function TransactionModal({
         text: aiPrompt.trim() || undefined,
         tzOffset: new Date().getTimezoneOffset(),
       });
-      applyParsedAiResult(res.data.data || {});
-      toast.success('Struk berhasil dibaca AI! Periksa kembali sebelum simpan.');
+      handleAiResponseItems(res.data);
+      if ((res.data?.items?.length || 0) <= 1) {
+        toast.success('Struk berhasil dibaca AI! Periksa kembali sebelum simpan.');
+      }
     } catch (err: any) {
       console.error('Gagal memindai struk:', err);
       const msg = err.response?.data?.message || 'Gagal membaca struk. Pastikan foto cukup jelas.';
       setAiError(msg);
     } finally {
       setIsParsing(false);
+    }
+  };
+
+  const handleSaveAllMultiAi = async () => {
+    if (multiAiItems.length === 0 || savingMulti) return;
+    const validItems = multiAiItems.filter((item) => item.amount > 0 && item.walletId);
+    if (validItems.length === 0) {
+      setServerError('Pastikan nominal dan dompet transaksi valid sebelum menyimpan.');
+      return;
+    }
+
+    setSavingMulti(true);
+    setServerError(null);
+    try {
+      for (const item of validItems) {
+        await api.post('/transactions', {
+          type: item.type,
+          amount: Number(item.amount),
+          walletId: Number(item.walletId),
+          categoryId: item.categoryId ? Number(item.categoryId) : null,
+          notes: item.notes,
+          description: item.notes,
+          date: combineLocalDateWithTime(item.date || getTodayString()),
+          tzOffset: new Date().getTimezoneOffset(),
+        });
+      }
+      toast.success(`${validItems.length} transaksi berhasil disimpan!`);
+      setMultiAiItems([]);
+      onSuccess();
+      onClose();
+    } catch {
+      setServerError('Sebagian transaksi gagal disimpan. Coba lagi.');
+    } finally {
+      setSavingMulti(false);
     }
   };
 
@@ -389,6 +460,90 @@ export default function TransactionModal({
                   <div className="flex items-center gap-1.5 p-2 bg-rose-500/10 border border-rose-500/20 rounded-xl text-[11px] text-rose-600 dark:text-rose-400 font-medium">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">{aiError}</span>
+                  </div>
+                )}
+
+                {/* PREVIEW MULTI-TRANSAKSI AI */}
+                {multiAiItems.length > 0 && (
+                  <div className="pt-1.5 space-y-2 border-t border-emerald-500/20">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-black text-emerald-800 dark:text-emerald-300">
+                        {multiAiItems.length} Transaksi Terdeteksi
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setMultiAiItems([])}
+                        className="text-[10px] font-bold text-slate-500 hover:text-rose-500 cursor-pointer"
+                      >
+                        Batal
+                      </button>
+                    </div>
+
+                    <div className="space-y-1.5 max-h-44 overflow-y-auto pr-0.5 custom-scrollbar">
+                      {multiAiItems.map((item) => {
+                        const walletName =
+                          wallets.find((w) => String(w.id) === String(item.walletId))?.name ||
+                          'Dompet Default';
+                        const catName =
+                          categories.find((c) => String(c.id) === String(item.categoryId))?.name ||
+                          'Tanpa Kategori';
+                        const isInc = item.type === 'INCOME';
+
+                        return (
+                          <div
+                            key={item._key}
+                            className="p-2 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-[11px] font-extrabold text-slate-900 dark:text-white truncate">
+                                {item.notes || catName}
+                              </p>
+                              <p className="text-[9px] text-slate-500 dark:text-slate-400 font-semibold truncate">
+                                {walletName} • {catName}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <span
+                                className={`text-[11px] font-black ${
+                                  isInc
+                                    ? 'text-emerald-600 dark:text-emerald-400'
+                                    : 'text-rose-600 dark:text-rose-400'
+                                }`}
+                              >
+                                {isInc ? '+' : '-'}
+                                {formatRupiah(item.amount)}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setMultiAiItems((prev) =>
+                                    prev.filter((x) => x._key !== item._key)
+                                  )
+                                }
+                                className="p-0.5 text-slate-400 hover:text-rose-500 cursor-pointer"
+                                aria-label="Hapus item"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleSaveAllMultiAi}
+                      disabled={savingMulti}
+                      className="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black flex items-center justify-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
+                    >
+                      {savingMulti && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                      <span>
+                        {savingMulti
+                          ? 'Menyimpan...'
+                          : `Simpan Semua (${multiAiItems.length} Transaksi)`}
+                      </span>
+                    </button>
                   </div>
                 )}
               </div>
