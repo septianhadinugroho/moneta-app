@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from 'react';
 import api from '@/lib/api';
 import { formatRupiah } from '@/lib/utils';
 import { onDashboardRefresh } from '@/lib/refreshBus';
+import { usePrivacyMode } from '@/lib/privacyMode';
 import { toast } from '@/lib/toast';
 import { WalletsSkeleton } from '@/components/ui/Skeletons';
 import {
@@ -33,7 +34,7 @@ export default function WalletsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedWallet, setSelectedWallet] = useState<any>(null);
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
-  const [showBalance, setShowBalance] = useState(false);
+  const [showBalance, toggleBalance] = usePrivacyMode();
 
   const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
   const [relatedTransactions, setRelatedTransactions] = useState<any[]>([]);
@@ -153,7 +154,7 @@ export default function WalletsPage() {
             </span>
             <button
               type="button"
-              onClick={() => setShowBalance(!showBalance)}
+              onClick={toggleBalance}
               className="bg-slate-800 hover:bg-slate-700 text-slate-300 p-1.5 rounded-lg transition shrink-0 border border-slate-700/80 active:scale-95 cursor-pointer"
             >
               {showBalance ? <Eye className="w-3.5 h-3.5 text-emerald-400" /> : <EyeOff className="w-3.5 h-3.5 text-slate-400" />}

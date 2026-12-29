@@ -22,6 +22,7 @@ import {
   History,
   Clock,
   Sparkles,
+  X,
 } from 'lucide-react';
 import api from '@/lib/api';
 import { formatRupiah } from '@/lib/utils';
@@ -52,9 +53,14 @@ export default function DebtsPage() {
 
   // Sub Tab Filter: ALL | LOAN | DEBT
   const [activeTab, setActiveTab] = useState<'ALL' | 'LOAN' | 'DEBT'>('ALL');
+  const [visibleCount, setVisibleCount] = useState(15);
 
   // Search State
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    setVisibleCount(15);
+  }, [mainTab, activeTab, searchQuery]);
 
   // Modal States
   const [isDebtModalOpen, setIsDebtModalOpen] = useState(false);
@@ -230,23 +236,56 @@ export default function DebtsPage() {
         </button>
       </div>
 
-      {/* 4. FREQUENT CONTACTS (KHUSUS SELESAI) */}
+      {/* 4. FREQUENT CONTACTS (KHUSUS SELESAI — COMPACT & INTERAKTIF) */}
       {mainTab === 'COMPLETED' && frequentContacts.length > 0 && (
-        <div className="p-3 bg-indigo-950/20 border border-indigo-500/20 rounded-2xl space-y-2">
-          <div className="flex items-center gap-1.5 text-indigo-400 text-xs font-black">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>Sering Bertransaksi (Lunas)</span>
+        <div className="p-3 bg-indigo-50/70 dark:bg-indigo-950/25 border border-indigo-200/80 dark:border-indigo-500/20 rounded-2xl space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-indigo-700 dark:text-indigo-300 text-xs font-black">
+              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+              <span>Sering Bertransaksi (Lunas)</span>
+            </div>
+            <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400">
+              Ketuk untuk filter
+            </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
-            {frequentContacts.map((c, idx) => (
-              <div key={idx} className="p-2 bg-slate-900/90 border border-slate-800 rounded-xl text-xs flex justify-between items-center">
-                <div className="truncate">
-                  <p className="font-extrabold text-white text-xs truncate">{c.name}</p>
-                  <p className="text-[9px] text-slate-400 font-bold">{c.count}x transaksi</p>
-                </div>
-                <span className="text-[10px] font-black text-indigo-300 ml-1">{formatRupiah(c.totalAmount)}</span>
-              </div>
-            ))}
+          <div className="grid grid-cols-3 gap-1.5">
+            {frequentContacts.map((c, idx) => {
+              const isSelected = searchQuery.trim().toLowerCase() === c.name.toLowerCase();
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setSearchQuery(isSelected ? '' : c.name)}
+                  className={`pressable p-2 rounded-xl border text-left transition cursor-pointer ${
+                    isSelected
+                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                      : 'bg-white dark:bg-slate-900/90 border-slate-200/80 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <p
+                    className={`font-extrabold text-[11px] truncate ${
+                      isSelected ? 'text-white' : 'text-slate-900 dark:text-white'
+                    }`}
+                  >
+                    {c.name}
+                  </p>
+                  <p
+                    className={`text-[9px] font-bold truncate ${
+                      isSelected ? 'text-emerald-100' : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    {c.count}x
+                  </p>
+                  <p
+                    className={`text-[10px] font-black truncate mt-0.5 ${
+                      isSelected ? 'text-white' : 'text-indigo-600 dark:text-indigo-300'
+                    }`}
+                  >
+                    {formatRupiah(c.totalAmount)}
+                  </p>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
@@ -260,8 +299,18 @@ export default function DebtsPage() {
             placeholder="Cari kontak atau catatan..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl text-xs font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden"
+            className="w-full pl-9 pr-8 py-2 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl text-xs font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Hapus pencarian"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
         <div className="flex bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200/80 dark:border-slate-800 text-xs font-extrabold">
@@ -318,7 +367,7 @@ export default function DebtsPage() {
         </div>
       ) : (
         <div className="space-y-2.5">
-          {currentList.map((item) => {
+          {currentList.slice(0, visibleCount).map((item, idx) => {
             const totalAmount = Number(item.amount);
             const paidAmount = Number(item.paidAmount || 0);
             const remaining = Math.max(0, totalAmount - paidAmount);
@@ -332,12 +381,13 @@ export default function DebtsPage() {
             return (
               <div
                 key={item.id}
-                className={`p-3 bg-white dark:bg-slate-900 rounded-2xl border transition-all space-y-2.5 ${
+                style={{ '--stagger-index': Math.min(idx, 8) } as React.CSSProperties}
+                className={`motion-stagger p-3 rounded-2xl border transition-all space-y-2.5 ${
                   isPaid
-                    ? 'border-emerald-500/30 bg-emerald-500/5'
+                    ? 'border-emerald-200/80 dark:border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-950/20'
                     : isLoan
-                    ? 'border-slate-200/80 dark:border-slate-800'
-                    : 'border-rose-500/30 dark:border-rose-950/40'
+                    ? 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800'
+                    : 'bg-white dark:bg-slate-900 border-rose-200/80 dark:border-rose-950/40'
                 }`}
               >
                 {/* BARIS ATAS: IKON + NAMA KONTAK & NOMINAL + TOMBOL AKSI */}
@@ -470,6 +520,16 @@ export default function DebtsPage() {
               </div>
             );
           })}
+
+          {currentList.length > visibleCount && (
+            <button
+              type="button"
+              onClick={() => setVisibleCount((prev) => prev + 15)}
+              className="pressable w-full py-2.5 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-800 rounded-2xl text-xs font-extrabold transition cursor-pointer"
+            >
+              Tampilkan Lebih Banyak ({currentList.length - visibleCount} lagi)
+            </button>
+          )}
         </div>
       )}
 

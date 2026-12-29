@@ -19,5 +19,28 @@
       "type": "image/png",
       "purpose": "any"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Riwayat Transaksi",
+      "short_name": "Riwayat",
+      "description": "Lihat daftar pemasukan & pengeluaran",
+      "url": "/dashboard/transactions",
+      "icons": [{ "src": "/icon-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Dompet & Saldo",
+      "short_name": "Dompet",
+      "description": "Pantau saldo dan transfer antar dompet",
+      "url": "/dashboard/wallets",
+      "icons": [{ "src": "/icon-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Pusat Notifikasi",
+      "short_name": "Notifikasi",
+      "description": "Cek notifikasi transaksi & tagihan",
+      "url": "/dashboard/notifications",
+      "icons": [{ "src": "/icon-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }

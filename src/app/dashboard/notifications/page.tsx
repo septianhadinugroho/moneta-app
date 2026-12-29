@@ -97,6 +97,8 @@ export default function NotificationsPage() {
   const [selectedNotification, setSelectedNotification] = useState<AppNotification | null>(null);
   const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [showClearReadConfirm, setShowClearReadConfirm] = useState(false);
+  const [clearingRead, setClearingRead] = useState(false);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -196,6 +198,29 @@ export default function NotificationsPage() {
     }
   };
 
+  const hasReadNotifications = useMemo(
+    () => notifications.some((n) => n.isRead),
+    [notifications]
+  );
+
+  const handleConfirmClearRead = async () => {
+    if (clearingRead) return;
+    setClearingRead(true);
+    try {
+      const res = await api.delete('/notifications/read');
+      setNotifications((prev) => prev.filter((n) => !n.isRead));
+      if (typeof res.data?.unreadCount === 'number') {
+        setUnreadCount(res.data.unreadCount);
+      }
+      setShowClearReadConfirm(false);
+      toast.success(res.data?.message || 'Notifikasi terbaca dibersihkan');
+    } catch {
+      toast.error('Gagal membersihkan notifikasi terbaca');
+    } finally {
+      setClearingRead(false);
+    }
+  };
+
   const handleConfirmDeleteNotification = async () => {
     if (!deleteTargetId || deleting) return;
     setDeleting(true);
@@ -240,23 +265,12 @@ export default function NotificationsPage() {
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          {unreadCount > 0 && (
-            <button
-              type="button"
-              onClick={handleMarkAllRead}
-              disabled={markingAll}
-              className="pressable px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[10px] font-black flex items-center gap-1 cursor-pointer disabled:opacity-50"
-            >
-              <CheckCheck className="w-3.5 h-3.5" />
-              <span>Baca Semua</span>
-            </button>
-          )}
           <div className="relative" ref={filterRef}>
             <button
               type="button"
               onClick={() => setIsFilterOpen((prev) => !prev)}
-              aria-label="Filter Notifikasi"
-              title="Filter Notifikasi"
+              aria-label="Filter & Aksi Notifikasi"
+              title="Filter & Aksi Notifikasi"
               className={`pressable relative p-2 rounded-xl border transition cursor-pointer ${
                 activeFilter !== 'ALL' || isFilterOpen
                   ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
@@ -270,28 +284,68 @@ export default function NotificationsPage() {
             </button>
 
             {isFilterOpen && (
-              <div className="motion-dropdown origin-top-right absolute right-0 mt-2 w-44 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-1.5 z-40 space-y-0.5">
-                {FILTER_OPTIONS.map((opt) => {
-                  const isActive = activeFilter === opt.key;
-                  return (
-                    <button
-                      key={opt.key}
-                      type="button"
-                      onClick={() => {
-                        setActiveFilter(opt.key);
-                        setIsFilterOpen(false);
-                      }}
-                      className={`pressable w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${
-                        isActive
-                          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <span>{opt.label}</span>
-                      {isActive && <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
-                    </button>
-                  );
-                })}
+              <div className="motion-dropdown origin-top-right absolute right-0 mt-2 w-52 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-1.5 z-40 space-y-1">
+                <p className="px-2.5 pt-1 pb-0.5 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-400">
+                  Filter Notifikasi
+                </p>
+                <div className="space-y-0.5">
+                  {FILTER_OPTIONS.map((opt) => {
+                    const isActive = activeFilter === opt.key;
+                    return (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        onClick={() => {
+                          setActiveFilter(opt.key);
+                          setIsFilterOpen(false);
+                        }}
+                        className={`pressable w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                          isActive
+                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+                            : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                        }`}
+                      >
+                        <span>{opt.label}</span>
+                        {isActive && <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {(unreadCount > 0 || hasReadNotifications) && (
+                  <div className="pt-1 border-t border-slate-100 dark:border-slate-800 space-y-0.5">
+                    <p className="px-2.5 pt-1 pb-0.5 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-400">
+                      Aksi
+                    </p>
+                    {unreadCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsFilterOpen(false);
+                          handleMarkAllRead();
+                        }}
+                        disabled={markingAll}
+                        className="pressable w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-extrabold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition cursor-pointer disabled:opacity-50"
+                      >
+                        <CheckCheck className="w-3.5 h-3.5 shrink-0" />
+                        <span>Tandai Semua Dibaca</span>
+                      </button>
+                    )}
+                    {hasReadNotifications && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsFilterOpen(false);
+                          setShowClearReadConfirm(true);
+                        }}
+                        className="pressable w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-extrabold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                        <span>Hapus yang Dibaca</span>
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -418,6 +472,18 @@ export default function NotificationsPage() {
         cancelLabel="Batal"
         variant="danger"
         loading={deleting}
+      />
+
+      <ConfirmModal
+        isOpen={showClearReadConfirm}
+        onClose={() => setShowClearReadConfirm(false)}
+        onConfirm={handleConfirmClearRead}
+        title="Hapus Notifikasi Terbaca?"
+        description="Semua notifikasi yang sudah dibaca akan dihapus permanen. Notifikasi yang belum dibaca tetap disimpan."
+        confirmLabel="Ya, Bersihkan"
+        cancelLabel="Batal"
+        variant="danger"
+        loading={clearingRead}
       />
     </div>
   );

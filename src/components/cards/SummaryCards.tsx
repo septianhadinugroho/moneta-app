@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
 import { formatRupiah } from '@/lib/utils';
+import { usePrivacyMode } from '@/lib/privacyMode';
 import { Eye, EyeOff, Wallet, TrendingUp, TrendingDown } from 'lucide-react';
 
 const MONTH_NAMES = [
@@ -22,7 +22,7 @@ export default function SummaryCards({
   period,
   monthName,
 }: SummaryCardsProps) {
-  const [showBalance, setShowBalance] = useState(false);
+  const [showBalance, toggleBalance] = usePrivacyMode();
 
   const income = monthlySummary?.income || 0;
   const expense = monthlySummary?.expense || 0;
@@ -44,7 +44,7 @@ export default function SummaryCards({
             </span>
             <button
               type="button"
-              onClick={() => setShowBalance(!showBalance)}
+              onClick={toggleBalance}
               aria-label={showBalance ? 'Sembunyikan Saldo' : 'Tampilkan Saldo'}
               className="text-slate-300 hover:text-white transition p-1 rounded-lg cursor-pointer"
               title={showBalance ? 'Sembunyikan Saldo' : 'Tampilkan Saldo'}

@@ -11,14 +11,18 @@ import {
   ShieldAlert,
   Calendar,
   AlertCircle,
+  Wallet,
+  X,
 } from 'lucide-react';
 import { getWalletTypeBadge } from '@/lib/walletUi';
 import api from '@/lib/api';
 import { formatRupiah, getDaysUntilDueDate } from '@/lib/utils';
-import { onDashboardRefresh } from '@/lib/refreshBus';
+import { emitDashboardRefresh, onDashboardRefresh } from '@/lib/refreshBus';
+import { toast } from '@/lib/toast';
 import CategoryIcon from '@/components/ui/CategoryIcon';
 import SubscriptionModal from '@/components/modals/SubscriptionModal';
 import ConfirmModal from '@/components/modals/ConfirmModal';
+import CustomDropdown from '@/components/ui/CustomDropdown';
 import BackLink from '@/components/ui/BackLink';
 import { ListSkeleton } from '@/components/ui/Skeletons';
 
@@ -29,10 +33,14 @@ const MONTH_NAMES_INDONESIA = [
 
 export default function SubscriptionsPage() {
   const [subscriptions, setSubscriptions] = useState<any[]>([]);
+  const [wallets, setWallets] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [subToEdit, setSubToEdit] = useState<any>(null);
   const [payingId, setPayingId] = useState<number | null>(null);
+  const [payTargetSub, setPayTargetSub] = useState<any>(null);
+  const [payWalletId, setPayWalletId] = useState('');
+  const [isPayWalletOpen, setIsPayWalletOpen] = useState(false);
 
   // Dapatkan Nama Bulan Saat Ini Secara Dinamis (misal: Oktober, November)
   const currentMonthName = useMemo(() => {
@@ -58,8 +66,12 @@ export default function SubscriptionsPage() {
 
   const fetchSubscriptions = async () => {
     try {
-      const res = await api.get('/subscriptions');
-      setSubscriptions(res.data.data || []);
+      const [subRes, walletRes] = await Promise.all([
+        api.get('/subscriptions'),
+        api.get('/wallets'),
+      ]);
+      setSubscriptions(subRes.data.data || []);
+      setWallets(walletRes.data.data || []);
     } catch (err) {
       console.error('Gagal mengambil daftar tagihan:', err);
     } finally {
@@ -84,48 +96,29 @@ export default function SubscriptionsPage() {
 
   const handlePay = (sub: any) => {
     if (sub.isPaidThisMonth) return;
+    setPayTargetSub(sub);
+    setPayWalletId(sub.walletId ? String(sub.walletId) : wallets[0]?.id ? String(wallets[0].id) : '');
+    setIsPayWalletOpen(false);
+  };
 
-    if (!sub.walletId) {
-      setConfirmConfig({
-        isOpen: true,
-        title: 'Dompet Belum Diatur',
-        message: `Tagihan "${sub.name}" belum memiliki dompet pembayaran default. Silakan edit tagihan untuk memilih dompet.`,
-        onConfirm: () => setConfirmConfig((prev) => ({ ...prev, isOpen: false })),
-        variant: 'warning',
-        confirmLabel: 'Mengerti',
+  const handleConfirmPay = async () => {
+    if (!payTargetSub || !payWalletId) return;
+    const targetSub = payTargetSub;
+    setPayingId(targetSub.id);
+    try {
+      await api.post(`/subscriptions/${targetSub.id}/pay`, {
+        targetWalletId: Number(payWalletId),
+        tzOffset: new Date().getTimezoneOffset(),
       });
-      return;
+      setPayTargetSub(null);
+      toast.success(`Tagihan "${targetSub.name}" berhasil dibayar`);
+      fetchSubscriptions();
+      emitDashboardRefresh();
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Gagal memproses pembayaran tagihan');
+    } finally {
+      setPayingId(null);
     }
-
-    setConfirmConfig({
-      isOpen: true,
-      title: 'Konfirmasi Pembayaran',
-      message: `Bayar tagihan ${sub.name} sebesar ${formatRupiah(Number(sub.amount))}? Saldo dompet "${sub.wallet?.name || ''}" akan dipotong.`,
-      variant: 'primary',
-      confirmLabel: 'Ya, Bayar',
-      onConfirm: async () => {
-        setConfirmConfig((prev) => ({ ...prev, isOpen: false }));
-        setPayingId(sub.id);
-        try {
-          await api.post(`/subscriptions/${sub.id}/pay`, {
-            targetWalletId: sub.walletId,
-            tzOffset: new Date().getTimezoneOffset(),
-          });
-          fetchSubscriptions();
-        } catch (err: any) {
-          setConfirmConfig({
-            isOpen: true,
-            title: 'Gagal Membayar',
-            message: err.response?.data?.message || 'Gagal memproses pembayaran tagihan',
-            onConfirm: () => setConfirmConfig((prev) => ({ ...prev, isOpen: false })),
-            variant: 'danger',
-            confirmLabel: 'Tutup',
-          });
-        } finally {
-          setPayingId(null);
-        }
-      },
-    });
   };
 
   const handleDelete = (sub: any) => {
@@ -349,8 +342,84 @@ export default function SubscriptionsPage() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         subscriptionToEdit={subToEdit}
-        onSuccess={fetchSubscriptions}
+        onSuccess={() => {
+          fetchSubscriptions();
+          emitDashboardRefresh();
+        }}
       />
+
+      {payTargetSub && (
+        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs motion-backdrop font-sans text-slate-900 dark:text-slate-100">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 max-w-sm w-full border border-slate-100 dark:border-slate-800 shadow-2xl space-y-4 motion-modal">
+            <div className="flex justify-between items-center pb-2 border-b border-slate-100 dark:border-slate-800">
+              <h2 className="text-sm font-black text-slate-900 dark:text-white">
+                Bayar Tagihan Bulan Ini
+              </h2>
+              <button
+                type="button"
+                onClick={() => setPayTargetSub(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-2xl border border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <div className="min-w-0">
+                <p className="text-xs font-black text-slate-900 dark:text-white truncate">
+                  {payTargetSub.name}
+                </p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-300 font-medium">
+                  Periode {currentMonthName}
+                </p>
+              </div>
+              <p className="text-sm font-black text-rose-600 dark:text-rose-400 shrink-0">
+                {formatRupiah(Number(payTargetSub.amount))}
+              </p>
+            </div>
+
+            <CustomDropdown
+              label="Pilih Dompet Pembayaran"
+              required
+              isOpen={isPayWalletOpen}
+              onToggle={() => setIsPayWalletOpen((prev) => !prev)}
+              selectedOption={wallets
+                .map((w) => ({ id: w.id, name: w.name, ...getWalletTypeBadge(w.type) }))
+                .find((w) => String(w.id) === payWalletId)}
+              options={wallets.map((w) => ({
+                id: w.id,
+                name: w.name,
+                ...getWalletTypeBadge(w.type),
+              }))}
+              onSelect={(id) => {
+                setPayWalletId(id);
+                setIsPayWalletOpen(false);
+              }}
+              placeholder="-- Pilih Dompet --"
+              defaultIcon={Wallet}
+            />
+
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setPayTargetSub(null)}
+                className="flex-1 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-extrabold cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmPay}
+                disabled={!payWalletId || payingId === payTargetSub.id}
+                className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                {payingId === payTargetSub.id && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>Bayar Sekarang</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <ConfirmModal
         isOpen={confirmConfig.isOpen}

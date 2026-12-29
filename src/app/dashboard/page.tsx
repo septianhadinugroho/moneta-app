@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import api from '@/lib/api';
 import { onDashboardRefresh } from '@/lib/refreshBus';
 import SummaryCards from '@/components/cards/SummaryCards';
+import DailyBurnRateCard from '@/components/cards/DailyBurnRateCard';
 import RecentTx from '@/components/cards/RecentTx';
 import BudgetWarningBanner from '@/components/ui/BudgetWarningBanner';
 import SubscriptionWarningBanner from '@/components/ui/SubscriptionWarningBanner';
@@ -135,6 +136,16 @@ export default function DashboardPage() {
           totalNetWorth={totalNetWorth}
           monthlySummary={monthlySummary}
           period={data?.period}
+        />
+      </div>
+
+      {/* 4B. DAILY BURN RATE */}
+      <div style={{ '--stagger-index': 2 } as React.CSSProperties} className="motion-stagger">
+        <DailyBurnRateCard
+          totalExpense={monthlySummary?.expense || 0}
+          budgets={budgets}
+          month={data?.period?.month}
+          year={data?.period?.year}
         />
       </div>
 

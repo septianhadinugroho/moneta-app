@@ -28,6 +28,7 @@ import CustomDropdown from '@/components/ui/CustomDropdown';
 import CategoryIcon from '@/components/ui/CategoryIcon';
 import BackLink from '@/components/ui/BackLink';
 import { StatsSkeleton } from '@/components/ui/Skeletons';
+import DailyBurnRateCard from '@/components/cards/DailyBurnRateCard';
 
 const MONTH_NAMES = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -77,14 +78,20 @@ export default function StatsPage() {
   const [monthlyCashFlow, setMonthlyCashFlow] = useState<
     { month: number; income: number; expense: number }[]
   >([]);
+  const [budgets, setBudgets] = useState<any[]>([]);
 
   const fetchStats = async () => {
     setLoading(true);
     try {
-      const res = await api.get('/dashboard/stats', {
-        params: { month: selectedMonth, year: selectedYear },
-      });
-      const statsData = res.data?.data || {};
+      const [statsRes, budgetsRes] = await Promise.all([
+        api.get('/dashboard/stats', {
+          params: { month: selectedMonth, year: selectedYear },
+        }),
+        api.get('/budgets', {
+          params: { month: selectedMonth, year: selectedYear },
+        }),
+      ]);
+      const statsData = statsRes.data?.data || {};
       setAvailableYears(
         Array.isArray(statsData.availableYears) && statsData.availableYears.length > 0
           ? statsData.availableYears
@@ -92,6 +99,7 @@ export default function StatsPage() {
       );
       setCategoryChartData(statsData.expenseCategories || []);
       setMonthlyCashFlow(statsData.monthlyCashFlow || []);
+      setBudgets(budgetsRes.data?.data || []);
     } catch (err) {
       console.error('Gagal memuat data statistik:', err);
     } finally {
@@ -165,6 +173,16 @@ export default function StatsPage() {
         <StatsSkeleton />
       ) : (
         <>
+          {/* 0. DAILY BURN RATE CARD */}
+          <div style={{ '--stagger-index': 0 } as React.CSSProperties} className="motion-stagger">
+            <DailyBurnRateCard
+              totalExpense={totalMonthlyExpense}
+              budgets={budgets}
+              month={selectedMonth}
+              year={selectedYear}
+            />
+          </div>
+
           {/* 1. PIE CHART SECTION */}
           <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-3">
             <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-2.5">
