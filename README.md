@@ -1,10 +1,10 @@
 # 💸 Moneta — Smart Personal Finance & Expense Tracker
 
-Moneta adalah aplikasi web pencatatan keuangan pribadi berbasis **Next.js (App Router)** dengan tampilan **mobile-first** dan dukungan **PWA** (bisa di-install ke layar utama). Pantau banyak dompet, catat pemasukan & pengeluaran (termasuk **input cepat berbasis AI**), kelola **tagihan rutin** dan **utang & piutang**, atur anggaran bulanan, kejar target impian, lihat analitik, hingga ekspor laporan ke **PDF / Excel / Email**.
+Moneta adalah aplikasi web pencatatan keuangan pribadi berbasis **Next.js (App Router)** dengan tampilan **mobile-first** dan dukungan **PWA** (bisa di-install ke layar utama dengan *app shortcuts*). Pantau banyak dompet dengan *Privacy Mode*, catat pemasukan & pengeluaran via **AI Multi-Transaksi & Scan Struk**, dapatkan **AI Insight & Daily Burn Rate**, kelola **tagihan rutin** dan **utang & piutang**, terima **notifikasi real-time (Socket.IO + Web Push)**, hingga ekspor laporan ke **PDF / Excel / Email**.
 
 🌐 **Live Demo:** [https://moneta.my.id](https://moneta.my.id/)
 
-> Repositori ini adalah **frontend client**. Aplikasi ini membutuhkan **REST API backend** terpisah (lihat bagian [Integrasi Backend](#-integrasi-backend)).
+> Repositori ini adalah **frontend client**. Aplikasi ini terhubung ke **REST API & Socket.IO backend** terpisah (lihat bagian [Integrasi Backend](#-integrasi-backend)).
 
 ---
 
@@ -15,217 +15,119 @@ Moneta adalah aplikasi web pencatatan keuangan pribadi berbasis **Next.js (App R
 - **Verifikasi email via OTP 6 digit** saat registrasi.
 - **Google Sign-In** menggunakan `@react-oauth/google`.
 - **Lupa password** multi-langkah: kirim OTP → verifikasi kode → atur password baru.
-- Sesi berbasis **JWT** (disimpan di `localStorage`), otomatis dikirim lewat Axios interceptor. Jika token kedaluwarsa (401), sesi dibersihkan dan pengguna diarahkan ke `/auth?session=expired`.
-- Pengguna yang sudah login otomatis diarahkan dari landing page ke `/dashboard`.
+- Sesi berbasis **JWT** (`localStorage`), otomatis dikirim lewat Axios interceptor dan Socket.IO handshake. Jika token kedaluwarsa (401), sesi dibersihkan dan pengguna diarahkan ke `/auth?session=expired`.
 
-### 🏠 Dashboard
-- Ringkasan **saldo bersih**, pemasukan, dan pengeluaran bulan berjalan.
-- Grafik pengeluaran per kategori dan daftar transaksi terbaru.
-- **Banner peringatan anggaran**: muncul saat pemakaian anggaran mencapai ≥ 80% dari limit (peringatan) atau ≥ 100% (melebihi limit).
-- **Banner tagihan jatuh tempo**: menampilkan tagihan rutin yang belum dibayar bulan ini dan sudah masuk masa pengingat. Satu tagihan bisa langsung dibayar dari banner (*quick pay*); jika lebih dari satu, ditampilkan ringkasan total dengan tombol menuju halaman Tagihan.
+### 🏠 Dashboard & Privacy Mode Global
+- Ringkasan **Total Net Worth**, pemasukan, dan pengeluaran bulan berjalan.
+- **Privacy Mode Global**: preferensi sembunyikan saldo (`••••••••`) disimpan di `localStorage` dan tersinkron otomatis antara **Dasbor**, **Daily Burn Rate**, dan **Dompet**.
+- **Pengeluaran Harian (Daily Burn Rate)**: menghitung rata-rata pengeluaran harian berjalan vs **batas aman harian** berdasarkan sisa anggaran dan sisa hari bulan ini.
+- **Banner peringatan anggaran** (≥ 80% / ≥ 100%) dan **banner tagihan jatuh tempo**.
 - **Akses Cepat** (6 pintasan): Analitik, Tagihan, Utang, Anggaran, Impian, dan Cetak PDF.
 
 ### 💳 Multi Dompet & Transfer
-- Kelola banyak dompet dengan tipe: **Bank**, **E-Wallet**, **E-Money**, dan **Tunai**.
-- Tampilan **kartu virtual** untuk setiap dompet.
-- **Transfer antar dompet** dengan nominal, tanggal, dan catatan, tanpa memengaruhi statistik pengeluaran riil.
-- Tambah, ubah, dan hapus dompet.
+- Kelola dompet **Bank**, **E-Wallet**, **E-Money**, **Tunai**, dan **Investasi** dalam tampilan kartu virtual.
+- **Transfer antar dompet** tanpa memengaruhi statistik pengeluaran riil.
 
-### 🧾 Transaksi
-- ✨ **Input Cepat dengan AI** (*AI Quick Parser*): ketik transaksi dengan bahasa sehari-hari, misalnya `somay 5rb pake cash`, lalu tekan **Isi** (atau Enter). Teks dikirim ke backend (`POST /transactions/parse-ai`) dan hasilnya otomatis mengisi form: **tipe** (pemasukan/pengeluaran), **nominal**, **dompet**, **kategori**, **tanggal**, dan **catatan**. Data tetap bisa dikoreksi manual sebelum disimpan. Jika teks gagal diurai, muncul banner error dengan saran memakai frasa yang lebih jelas. Fitur ini hanya tampil saat menambah transaksi baru (bukan saat edit).
-- Catat **pemasukan** dan **pengeluaran** dengan form cepat: *quick amount chips*, *quick date picker*, grid pemilihan kategori (dengan pencarian), dompet, dan catatan.
-- Daftar transaksi **dikelompokkan per tanggal** dan dapat difilter per bulan/tahun.
-- **Filter lanjutan** (drawer): pencarian teks, tipe transaksi, dompet, dan rentang tanggal.
-- Lihat detail, ubah, dan hapus transaksi.
-- **Transaksi otomatis sistem**: transaksi yang lahir dari pembayaran tagihan atau utang/piutang ditandai dikelola sistem, sehingga tidak diedit langsung dan perubahannya dilakukan lewat menu Tagihan / Utang terkait.
+### 🧾 Transaksi, AI Multi-Transaksi & Scan Struk
+- ✨ **AI Quick Parser Multi-Transaksi**: ketik satu atau beberapa transaksi sekaligus (misal *"beli kopi 25rb gopay sama parkir 5rb cash"*). Jika terdeteksi lebih dari 1 transaksi, muncul daftar preview dengan tombol **Simpan Semua**.
+- 📸 **Scan Struk Belanja (Gemini Vision)**: foto/upload struk kasir untuk ekstraksi otomatis nominal, merchant, kategori, tanggal, dan dompet.
+- **Halaman Detail Transaksi Khusus** (`/dashboard/transactions/[id]`): klik transaksi dari Dasbor maupun Riwayat langsung membuka halaman detail lengkap (edit, hapus dengan konfirmasi, rincian waktu WIB).
+- **Filter Lanjutan**: pencarian ter-debounce, tipe transaksi, dompet, **chip kategori**, dan rentang tanggal.
 
-### 🏷️ Kategori Kustom
-- Buat kategori pemasukan/pengeluaran sendiri dengan **ikon** (dengan pencarian ikon) dan **warna** pilihan.
+### 🏷️ Kategori, Anggaran & Impian
+- **Kategori Kustom**: ikon dan warna pilihan.
+- **Anggaran Bulanan**: batas pengeluaran per kategori + **Salin Anggaran Bulan Lalu (1 Klik)**.
+- **Target Impian & Tabungan**: pantau progres tabungan setiap target finansial.
 
-### 🎯 Anggaran Bulanan
-- Tetapkan batas pengeluaran per kategori dan pantau progresnya.
-- Peringatan otomatis saat mendekati atau melampaui limit.
+### 🔁 Tagihan Rutin & 🤝 Utang Piutang
+- **Tagihan Rutin**: pengingat jatuh tempo (H-1 s/d H-7), pilih dompet pembayaran saat klik **Bayar**, dan sinkronisasi otomatis saldo/transaksi saat mengganti dompet pada tagihan yang sudah lunas bulan berjalan.
+- **Utang & Piutang**: tab *Berjalan* dan *Selesai* (dengan pagination bertahap), bayar/terima cicilan, serta blok **Sering Bertransaksi (Lunas)** yang interaktif (ketuk untuk filter kontak).
 
-### 🔁 Tagihan Rutin & Langganan
-- Inventarisir pengeluaran rutin seperti Wi-Fi, listrik, kost, hingga langganan streaming (Netflix, Spotify, dll.).
-- Setiap tagihan memiliki **nominal**, **tanggal jatuh tempo (1–31)**, **frekuensi** (default bulanan), **dompet pembayaran default**, **kategori pengeluaran**, dan **catatan**.
-- **Pengingat jatuh tempo** fleksibel: H-1, H-3, H-5, atau H-7 sebelum tanggal jatuh tempo.
-- Ringkasan **Total Komitmen Bulanan** dan progres pembayaran bulan berjalan (mis. `3 / 5 Lunas`).
-- Tagihan yang mendekati jatuh tempo diberi penanda khusus, dan yang sudah dibayar bulan ini ditandai **Lunas**.
-- **Bayar tagihan** dengan satu ketukan: saldo dompet otomatis terpotong dan transaksi pengeluaran tercatat otomatis. Jika dompet default belum diatur, pengguna diminta mengaturnya lebih dulu.
-- Tambah, ubah, dan hapus tagihan.
+### 📊 Analitik & Evaluasi Keuangan AI
+- **Daily Burn Rate Card**, **Pie Chart** pengeluaran per kategori, dan **Bar Chart** arus kas tahunan (**Recharts**).
+- ✨ **Evaluasi Keuangan AI**: tombol **Analisis AI Bulan Ini** yang menganalisis arus kas, kategori terbesar, burn rate, dan anggaran menjadi 3 poin insight + saran hemat. Hasil tersimpan di `localStorage` per periode bulan/tahun lengkap dengan timestamp dan tombol hapus analisis.
 
-### 🤝 Utang & Piutang
-- Catat dua jenis kewajiban: **Piutang** (orang lain berutang kepada kamu) dan **Utang** (kamu berutang kepada orang lain), lengkap dengan nama kontak, nominal, dompet terkait, jatuh tempo opsional, dan catatan.
-- Ringkasan **total sisa piutang** dan **total sisa utang**.
-- **Bayar / terima cicilan**: nominal pembayaran bisa sebagian atau lunas (tidak boleh melebihi sisa tagihan), dengan pilihan dompet sumber/tujuan. Progress bar menunjukkan persentase yang sudah terbayar.
-- Tab **Berjalan** dan **Selesai** (arsip riwayat lunas), plus filter **Semua / Piutang / Utang** dan **pencarian** berdasarkan nama kontak atau catatan.
-- Kartu **Sering Bertransaksi** pada tab Selesai: menampilkan hingga 3 kontak dengan transaksi lunas terbanyak.
-- Ubah dan hapus catatan.
-
-### 🌟 Target Impian & Tabungan
-- Buat target finansial (liburan, gadget, dana darurat, dll.) dengan nominal target, **tenggat waktu opsional**, dan **sumber dompet alokasi opsional**.
-- Pantau progres tabungan setiap target.
-
-### 📊 Analitik
-- **Pie chart** distribusi pengeluaran per kategori.
-- **Bar chart** arus kas (pemasukan vs pengeluaran) per periode.
-- Pemilihan bulan dan tahun analisis. Grafik dibuat dengan **Recharts**.
+### 🔔 Pusat Notifikasi Real-Time (Socket.IO + Web Push)
+- **Angka Dinamis di Ikon Lonceng** pada Header yang ter-update real-time via Socket.IO (`/api/socket.io`).
+- **Kotak Masuk Notifikasi** (`/dashboard/notifications`): klik notifikasi langsung mengarah ke halaman detail terkait; dilengkapi tombol 1-klik untuk **Filter** (*Semua, Belum Dibaca, Transaksi, Anggaran, Tagihan, Utang, Ringkasan*), **Tandai Semua Dibaca**, dan **Hapus yang Dibaca** (dengan `ConfirmModal`).
+- **Pengaturan Push Terpisah** (`/dashboard/notifications/settings`): aktivasi Web Push perangkat (`sw.js`, ikon `moneta-nobg.png`), preferensi per jenis notifikasi, dan tombol test notif.
 
 ### 📄 Ekspor & Laporan
-- Filter laporan berdasarkan **bulan, tahun, dompet (termasuk transfer masuk), dan tipe transaksi**.
-- **Pratinjau PDF** laporan resmi berlogo Moneta (dibuat di sisi klien dengan `jsPDF` + `jspdf-autotable`), lalu unduh.
-- **Ekspor Excel (.xlsx)** menggunakan `write-excel-file`.
-- **Kirim laporan ke email** langsung dari aplikasi.
+- Filter laporan berdasarkan **bulan, tahun, rentang tanggal kustom, dompet, dan tipe transaksi**.
+- Pratinjau & unduh **PDF** berlogo Moneta (`jsPDF`), ekspor **Excel (.xlsx)** (`write-excel-file`), atau kirim langsung ke email.
 
-### 🔔 Push Notification Real-Time (Web Push PWA)
-- Halaman khusus **Notifikasi & Pengingat** (`/dashboard/notifications`) yang dapat diakses dari ikon lonceng di Header atau menu Fitur.
-- Dukungan **Service Worker** (`public/sw.js`) untuk menerima notifikasi meski aplikasi ditutup.
-- Toggle preferensi terpisah:
-  - **Pengingat Tagihan & Jatuh Tempo Utang** (terjadwal harian dari backend).
-  - **Peringatan Anggaran** (otomatis saat mencapai 80% atau melebihi 100%).
-  - **Notif Transaksi Pemasukan & Pengeluaran** (real-time saat transaksi dicatat).
-- Tombol **Kirim Notifikasi Uji** untuk memastikan perangkat terdaftar menerima push.
-
-### 👤 Profil & Keamanan
-- Halaman **Profil & Keamanan** (`/dashboard/profile`) terpisah dari pengaturan notifikasi.
-- Ubah nama dan email. Perubahan email diverifikasi lewat **OTP**.
-- Ubah password.
-- **Proteksi akun Google**: email dikunci dan menu ganti password disembunyikan untuk pengguna Google Sign-In.
-- **Hapus akun** permanen dengan modal konfirmasi kustom (tanpa `confirm()` bawaan browser).
-
-### 🎨 UI/UX & Performa
-- **Dark mode / Light mode** (mengikuti sistem, bisa diganti manual) dengan `next-themes`.
-- **Terkunci Mobile-First (`max-w-[430px]`)**: tampilan desktop dikunci agar identik dengan aplikasi mobile, termasuk modal dan overlay.
-- **Toast Modern** (`ToastViewport`) menggantikan `alert()` bawaan browser.
-- **Skeleton Loading & Silent Refresh**: pemuatan awal memakai skeleton (`DashboardSkeleton`, `ListSkeleton`, `WalletsSkeleton`, `StatsSkeleton`), dan refresh via `refreshBus` tanpa reload halaman penuh.
-- **Input Nominal Berformat Ribuan (`AmountInput`)**: otomatis menampilkan pemisah `.` (contoh `1.500.000`) saat mengetik.
-- **PWA Offline & Caching**: `sw.js` men-cache aset statis (`/_next/static/`, ikon, manifest) dengan fallback halaman offline tanpa men-cache endpoint `/api/*`.
-- Bahasa antarmuka **Bahasa Indonesia** dan format mata uang **Rupiah (IDR)** dengan deteksi timezone lokal (`tzOffset`).
+### 🎨 UI/UX, Motion & SEO
+- **Moneta Motion System**: transisi *ease-out* (200–260ms), animasi *stagger* daftar, efek tekan `scale: 0.96` *spring-back*, dan modal/dropdown *origin-aware* (terkunci dari klik luar).
+- **Terkunci Mobile-First (`max-w-[430px]`)**, Dark/Light Mode (dipindah ke Hub Menu), Skeleton Loading, `ToastViewport`, dan `AmountInput`.
+- **PWA & SEO**: `manifest.json` dengan *app shortcuts*, Service Worker offline caching (`sw.js`), `robots.ts`, `sitemap.ts`, `opengraph-image.tsx`, `twitter-image.tsx`, dan JSON-LD `SoftwareApplication`.
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Kategori        | Teknologi                                  |
-|-----------------|--------------------------------------------|
-| Framework       | Next.js 16 (App Router)                    |
-| UI Library      | React 19                                   |
-| Bahasa          | TypeScript                                 |
-| Styling         | Tailwind CSS v4                            |
-| Ikon            | lucide-react                               |
-| Grafik          | Recharts                                   |
-| HTTP Client     | Axios (JWT interceptor)                    |
-| OAuth           | `@react-oauth/google`                      |
-| Tema            | next-themes                                |
-| Ekspor PDF      | jsPDF + jspdf-autotable                    |
-| Ekspor Excel    | `write-excel-file`                         |
-| Push Notif      | Web Push API + Service Worker (`/sw.js`)   |
-| Linting         | ESLint 9 + `eslint-config-next`           |
-| Deployment      | Docker (standalone output) di VPS          |
+| Kategori | Teknologi |
+|---|---|
+| Framework | Next.js 16 (App Router) |
+| UI Library | React 19 |
+| Bahasa | TypeScript |
+| Styling | Tailwind CSS v4 |
+| Ikon | `lucide-react` |
+| Grafik | `recharts` |
+| HTTP & Real-Time | `axios`, `socket.io-client` |
+| OAuth & Tema | `@react-oauth/google`, `next-themes` |
+| Ekspor | `jspdf`, `jspdf-autotable`, `write-excel-file` |
+| Push Notif | Web Push API + Service Worker (`/sw.js`) |
+| Deployment | Docker (standalone output) di VPS |
 
 ---
 
 ## 📁 Struktur Proyek
 
-```
+```text
 moneta-app/
-├── public/                          # Ikon PWA (192x192 & 512x512) & Service Worker (sw.js)
+├── public/                          # Ikon PWA (192x192, 512x512, moneta-nobg.png) & Service Worker (sw.js)
 ├── src/
 │   ├── app/
-│   │   ├── page.tsx                 # Landing page
-│   │   ├── layout.tsx               # Root layout (font, metadata, ToastViewport, PwaInstallModal, mobile frame)
-│   │   ├── providers.tsx            # ThemeProvider + GoogleOAuthProvider
-│   │   ├── globals.css              # Global styles & mobile-locked breakpoints
-│   │   ├── manifest.json            # PWA manifest
-│   │   ├── auth/page.tsx            # Halaman login/register/OTP/lupa password
+│   │   ├── page.tsx                 # Landing / launch page
+│   │   ├── layout.tsx               # Root layout (metadata SEO, JSON-LD, ToastViewport, PwaInstallModal, mobile frame)
+│   │   ├── opengraph-image.tsx      # Generator gambar OpenGraph (1200x630)
+│   │   ├── twitter-image.tsx        # Konfigurasi gambar Twitter card
+│   │   ├── robots.ts                # Aturan crawl robots.txt
+│   │   ├── sitemap.ts               # Generator sitemap.xml
+│   │   ├── manifest.json            # PWA manifest + app shortcuts
+│   │   ├── auth/page.tsx            # Login/register/OTP/lupa password
 │   │   └── dashboard/
-│   │       ├── layout.tsx           # Layout terproteksi + bottom nav + SW registration
+│   │       ├── layout.tsx           # Layout terproteksi + NotificationProvider + bottom nav + SW registration
 │   │       ├── page.tsx             # Beranda dashboard
-│   │       ├── transactions/        # Daftar, debounce search, filter & pagination transaksi
+│   │       ├── transactions/
+│   │       │   ├── page.tsx         # Riwayat, debounce search, filter kategori/dompet/tanggal
+│   │       │   └── [id]/page.tsx    # Halaman detail transaksi khusus
 │   │       ├── wallets/             # Dompet, transfer, kartu virtual
 │   │       ├── categories/          # Kelola kategori
-│   │       ├── budgets/             # Anggaran bulanan
+│   │       ├── budgets/             # Anggaran bulanan + salin bulan lalu
 │   │       ├── subscriptions/       # Tagihan rutin & langganan
 │   │       ├── debts/               # Utang & piutang
 │   │       ├── goals/               # Target impian
-│   │       ├── stats/               # Analitik (pie & bar chart)
+│   │       ├── stats/               # Analitik, Daily Burn Rate & Evaluasi AI
 │   │       ├── export/              # Ekspor PDF / Excel / Email
-│   │       ├── notifications/       # Pengaturan push notification & pengingat
+│   │       ├── notifications/
+│   │       │   ├── page.tsx         # Kotak masuk notifikasi real-time
+│   │       │   └── settings/page.tsx# Pengaturan push notification & preferensi
 │   │       ├── profile/             # Pengaturan profil & keamanan akun
-│   │       └── menu/                # Hub fitur terkelompok & pengaturan
+│   │       └── menu/                # Hub fitur terkelompok, tema & pengaturan
 │   ├── components/
-│   │   ├── auth/                    # Login, Register, OTP, ForgotPassword forms
-│   │   ├── cards/                   # SummaryCards, ExpenseChart, RecentTx, VirtualWalletCard
-│   │   ├── modals/                  # Transaction (+ AI Quick Parser), Transfer, Wallet, Budget, Goal, Category,
-│   │   │   │                        # Subscription, Debt, PayDebt, Confirm, PdfPreview,
-│   │   │   │                        # TransactionDetail, dll.
-│   │   │   └── transaction-fields/  # CategoryGridSelector, QuickAmountChips, QuickDatePicker
-│   │   ├── profile/                 # ProfileForm, PasswordForm, UserCard, DangerZone, EmailOtpModal,
-│   │   │                            # MenuNavigation, NotificationSettings
-│   │   ├── transactions/            # TransactionFilterDrawer
-│   │   ├── providers/               # ThemeProvider
-│   │   └── ui/                      # BottomNav, Header, QuickAccess, CustomDropdown, AmountInput,
-│   │                                # BackLink, Skeletons, ToastViewport, ColorPicker, CategoryIcon,
-│   │                                # BudgetWarningBanner, SubscriptionWarningBanner,
-│   │                                # PwaInstallModal, ThemeToggle
+│   │   ├── cards/                   # SummaryCards, DailyBurnRateCard, ExpenseChart, RecentTx, VirtualWalletCard
+│   │   ├── modals/                  # Transaction (+ Multi-AI & Scan Struk), NotificationDetail, Transfer, Wallet, Budget, Goal, Category, Subscription, Debt, PayDebt, Confirm, PdfPreview
+│   │   ├── providers/               # NotificationProvider (Socket.IO)
+│   │   └── ui/                      # BottomNav, Header, QuickAccess, CustomDropdown, AmountInput, BackLink, Skeletons, ToastViewport, dll.
 │   └── lib/
 │       ├── api.ts                   # Axios instance + JWT & tzOffset interceptor
-│       ├── exportPdf.ts             # Generator laporan PDF
-│       ├── pushClient.ts            # Helper registrasi Service Worker & Web Push subscribe
-│       ├── refreshBus.ts            # Event bus refresh data tanpa full page reload
+│       ├── privacyMode.ts           # Hook Privacy Mode global (localStorage)
+│       ├── pushClient.ts            # Helper Service Worker & Web Push subscribe
+│       ├── refreshBus.ts            # Event bus silent refresh
 │       ├── toast.ts                 # Event emitter toast notifications
-│       └── utils.ts                 # Helper (formatRupiah, tanggal lokal, jatuh tempo)
-├── .env.example                     # Contoh environment variable
-├── Dockerfile                       # Multi-stage build (standalone)
-├── next.config.ts                   # output: 'standalone'
-├── tailwind.config.ts               # Tema warna Moneta & dark mode class
-├── eslint.config.mjs
-├── postcss.config.mjs
-├── tsconfig.json                    # Alias @/* → ./src/*
-└── package.json
-```
-
----
-
-## 🔌 Integrasi Backend
-
-Frontend ini berkomunikasi dengan REST API melalui `NEXT_PUBLIC_API_BASE_URL`. Endpoint yang digunakan:
-
-| Modul        | Endpoint                                                                                                  |
-|--------------|-----------------------------------------------------------------------------------------------------------|
-| Auth         | `POST /auth/register`, `/auth/login`, `/auth/google`, `/auth/verify-otp`, `/auth/forgot-password`, `/auth/reset-password` |
-| Profil       | `GET /users/me`, `PUT /auth/profile`, `PUT /auth/verify-new-email`, `PUT /auth/change-password`, `DELETE /auth/account` |
-| Dashboard    | `GET /dashboard/summary`, `GET /dashboard/stats`                                                        |
-| Transaksi    | `GET/POST /transactions`, `PUT/DELETE /transactions/:id`, `POST /transactions/parse-ai`                   |
-| Dompet       | `GET/POST /wallets`, `PUT/DELETE /wallets/:id`                                                            |
-| Kategori     | `GET/POST /categories`, `PUT/DELETE /categories/:id`                                                      |
-| Anggaran     | `GET/POST /budgets`, `PUT/DELETE /budgets/:id`                                                            |
-| Impian       | `GET/POST /goals`, `PUT/DELETE /goals/:id`                                                                |
-| Tagihan      | `GET/POST /subscriptions`, `PUT/DELETE /subscriptions/:id`, `POST /subscriptions/:id/pay`                 |
-| Utang/Piutang| `GET/POST /debts`, `PUT/DELETE /debts/:id`, `POST /debts/:id/pay`                                         |
-| Notifikasi   | `GET /notifications/vapid-public-key`, `GET/PUT /notifications/preferences`, `POST /notifications/subscribe`, `POST /notifications/unsubscribe`, `POST /notifications/test` |
-| Laporan      | `POST /reports/send-email`                                                                                |
-
-Semua request (kecuali auth) menyertakan header `Authorization: Bearer <token>`, dan request `GET` otomatis menyertakan parameter `tzOffset` (menit offset timezone browser) agar filter tanggal tetap akurat.
-
-**Kontrak endpoint AI** (`POST /transactions/parse-ai`):
-
-```jsonc
-// Request
-{ "text": "somay 5rb pake cash" }
-
-// Response (field yang tidak terdeteksi boleh dikosongkan)
-{
-  "data": {
-    "type": "EXPENSE",       // EXPENSE | INCOME
-    "amount": 5000,
-    "walletId": 1,
-    "categoryId": 3,
-    "date": "2026-10-09",    // YYYY-MM-DD
-    "notes": "Somay"
-  }
-}
+│       ├── walletUi.ts              # Helper badge & ikon tipe dompet
+│       └── utils.ts                 # Helper formatRupiah, tanggal lokal, jatuh tempo
 ```
 
 ---
@@ -235,10 +137,7 @@ Semua request (kecuali auth) menyertakan header `Authorization: Bearer <token>`,
 Salin `.env.example` menjadi `.env.local` (development) atau `.env` (build produksi):
 
 ```env
-# Base URL backend API
 NEXT_PUBLIC_API_BASE_URL=http://localhost:3000/api
-
-# Google OAuth Client ID (harus sama dengan Client ID di backend)
 NEXT_PUBLIC_GOOGLE_CLIENT_ID=your_google_client_id_here.apps.googleusercontent.com
 ```
 
@@ -248,93 +147,10 @@ NEXT_PUBLIC_GOOGLE_CLIENT_ID=your_google_client_id_here.apps.googleusercontent.c
 
 ## 🚦 Menjalankan Secara Lokal
 
-**Prasyarat:** Node.js 20+ dan backend API yang sudah berjalan.
-
 ```bash
-# 1. Clone repositori
-git clone https://github.com/septianhadinugroho/moneta-app.git
-cd moneta-app
-
-# 2. Install dependensi
 npm install
-
-# 3. Siapkan environment
-cp .env.example .env.local
-# lalu isi nilai NEXT_PUBLIC_API_BASE_URL dan NEXT_PUBLIC_GOOGLE_CLIENT_ID
-
-# 4. Jalankan development server
 npm run dev
 ```
-
-Buka [http://localhost:3000](http://localhost:3000). Jika backend juga berjalan di port 3000, jalankan frontend di port lain, misalnya `npm run dev -- -p 3001`.
-
-### Script yang Tersedia
-
-| Perintah         | Fungsi                                |
-|------------------|---------------------------------------|
-| `npm run dev`    | Menjalankan development server        |
-| `npm run build`  | Build produksi (output `standalone`)  |
-| `npm start`      | Menjalankan hasil build               |
-| `npm run lint`   | Menjalankan ESLint                    |
-
----
-
-## 🐳 Deployment dengan Docker (VPS)
-
-Aplikasi ini sudah dideploy di VPS pada **[https://moneta.my.id](https://moneta.my.id/)**. `Dockerfile` memakai multi-stage build dengan `node:20-alpine` dan output Next.js `standalone` agar image ringan.
-
-```bash
-# 1. Pastikan file .env (berisi NEXT_PUBLIC_*) ada di root proyek sebelum build
-# 2. Build image
-docker build -t moneta-app .
-
-# 3. Jalankan container (port 3001)
-docker run -d \
-  --name moneta-app \
-  --restart unless-stopped \
-  -e PORT=3001 \
-  -p 3001:3001 \
-  moneta-app
-```
-
-Container mengekspos port **3001**. Untuk produksi di VPS, arahkan domain `moneta.my.id` ke container tersebut menggunakan **reverse proxy** (misalnya Nginx atau Caddy) dan aktifkan **HTTPS** (misalnya dengan Let's Encrypt). HTTPS juga dibutuhkan agar fitur PWA dan Google Sign-In berfungsi dengan baik.
-
-Contoh konfigurasi Nginx:
-
-```nginx
-server {
-    server_name moneta.my.id;
-
-    location / {
-        proxy_pass http://127.0.0.1:3001;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-```
-
-> Pastikan domain `https://moneta.my.id` sudah didaftarkan di **Authorized JavaScript origins** pada Google Cloud Console agar Google Sign-In bisa digunakan di produksi, dan sesuaikan konfigurasi CORS di backend.
-
----
-
-## 📱 Install sebagai Aplikasi (PWA)
-
-1. Buka [https://moneta.my.id](https://moneta.my.id/) di browser ponsel.
-2. **Android (Chrome):** ikuti prompt *Install* dari Moneta, atau menu ⋮ → *Install app / Add to Home screen*.
-3. **iOS (Safari):** tombol *Share* → *Add to Home Screen*.
-
----
-
-## 🎨 Tema Warna
-
-| Token              | Warna     | Kegunaan                     |
-|--------------------|-----------|------------------------------|
-| `moneta-primary`   | `#064E3B` | Emerald gelap (brand utama)  |
-| `moneta-secondary` | `#059669` | Emerald sedang               |
-| `moneta-surface`   | `#F8FAFC` | Latar terang                 |
-| `moneta-rose`      | `#E11D48` | Indikator pengeluaran        |
 
 ---
 

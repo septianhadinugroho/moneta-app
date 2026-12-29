@@ -1,14 +1,14 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { 
-  Wallet, 
-  ShieldCheck, 
-  ArrowRight, 
-  Sparkles, 
+import {
+  Wallet,
+  ShieldCheck,
+  ArrowRight,
+  Sparkles,
   PiggyBank,
   CreditCard,
   ArrowUp,
@@ -20,13 +20,21 @@ import {
   CalendarCheck,
   HandCoins,
   Bell,
-  Smartphone
+  Smartphone,
+  Flame,
+  Camera,
+  Eye,
+  EyeOff,
+  Lightbulb,
 } from 'lucide-react';
 
 export default function LandingPage() {
   const router = useRouter();
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [isDark, setIsDark] = useState(false);
+  const [previewShowBalance, setPreviewShowBalance] = useState(true);
+  const [featuresVisible, setFeaturesVisible] = useState(false);
+  const featuresRef = useRef<HTMLElement | null>(null);
 
   // DETEKSI TEMA & AUTO REDIRECT JIKA SUDAH LOGIN
   useEffect(() => {
@@ -47,6 +55,22 @@ export default function LandingPage() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    const el = featuresRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setFeaturesVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.08 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const toggleTheme = () => {
     if (isDark) {
       document.documentElement.classList.remove('dark');
@@ -65,49 +89,47 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col justify-between relative overflow-hidden font-sans selection:bg-emerald-500 selection:text-white transition-colors duration-300">
-      
-      {/* GLOWING MESH BACKGROUND (Hardware Accelerated Pulse Animation) */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-2xl h-96 bg-emerald-400/20 dark:bg-emerald-900/20 blur-[120px] pointer-events-none rounded-full animate-pulse transform-gpu" />
+      {/* GLOWING MESH BACKGROUND */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-2xl h-96 bg-emerald-400/20 dark:bg-emerald-900/25 blur-[120px] pointer-events-none rounded-full animate-pulse transform-gpu" />
 
       {/* FIXED NAVBAR HEADER */}
       <header className="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-x border-b border-slate-200/80 dark:border-slate-800 px-4 py-2.5 transition-colors">
         <div className="w-full flex justify-between items-center">
-          {/* BRAND LOGO */}
           <div className="flex items-center gap-2 group cursor-pointer">
             <div className="w-8 h-8 relative shrink-0 transition-transform duration-300 ease-out group-hover:scale-110">
-              <Image 
-                src="/icon-512x512.png" 
-                alt="Moneta Logo" 
-                width={32} 
-                height={32} 
+              <Image
+                src="/icon-512x512.png"
+                alt="Moneta Logo"
+                width={32}
+                height={32}
                 className="object-contain"
-                priority 
+                priority
               />
             </div>
-            <span className="text-lg font-black tracking-tight text-slate-900 dark:text-white transition-colors">Moneta</span>
+            <span className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
+              Moneta
+            </span>
           </div>
 
-          {/* AKSI: COBA GRATIS -> THEME TOGGLE */}
           <div className="flex items-center gap-2">
             <Link
               href="/auth"
-              className="px-3.5 py-1.5 text-xs font-extrabold bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 rounded-xl shadow-md shadow-slate-900/10 transition-all duration-200 transform hover:-translate-y-0.5 active:scale-95"
+              className="pressable px-3.5 py-1.5 text-xs font-extrabold bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 rounded-xl shadow-md shadow-slate-900/10 transition-all"
             >
-              Coba Gratis
+              Masuk / Daftar
             </Link>
 
-            {/* TOMBOL SWITCH TEMA */}
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={isDark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap'}
-              className="p-1.5 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 rounded-xl transition-all duration-200 active:scale-90 cursor-pointer"
+              className="pressable p-1.5 text-slate-700 dark:text-slate-200 bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 rounded-xl transition-all cursor-pointer"
               title={isDark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap'}
             >
               {isDark ? (
-                <Sun className="w-4 h-4 text-amber-400 transition-transform duration-300 hover:rotate-45" />
+                <Sun className="w-4 h-4 text-amber-400" />
               ) : (
-                <Moon className="w-4 h-4 text-slate-700 transition-transform duration-300 hover:-rotate-12" />
+                <Moon className="w-4 h-4 text-slate-700" />
               )}
             </button>
           </div>
@@ -118,263 +140,355 @@ export default function LandingPage() {
       <main className="flex-1 w-full">
         {/* HERO SECTION */}
         <section className="relative w-full px-4 pt-20 pb-8 text-center space-y-4 z-10 max-w-md mx-auto">
-          
-          {/* BADGE DENGAN ROTASI SPARKLE */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100/80 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-300 rounded-full text-[10px] font-extrabold shadow-xs transition-all hover:scale-105 hover:border-emerald-400">
+          <div
+            style={{ '--stagger-index': 0 } as React.CSSProperties}
+            className="motion-stagger inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100/80 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-300 rounded-full text-[10px] font-extrabold shadow-xs hover:scale-105 transition-transform"
+          >
             <Sparkles className="w-3 h-3 text-emerald-600 dark:text-emerald-400 animate-spin" style={{ animationDuration: '8s' }} />
-            <span>Kelola Keuangan Pribadi Lebih Rapi</span>
+            <span>AI Finance Tracker • Real-Time PWA</span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-snug">
-            Arus Kas Terkontrol, Finansial Makin <span className="text-emerald-600 dark:text-emerald-400 underline decoration-emerald-300 dark:decoration-emerald-700 decoration-wavy decoration-2">Tenang</span>
+          <h1
+            style={{ '--stagger-index': 1 } as React.CSSProperties}
+            className="motion-stagger text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-snug"
+          >
+            Catat Sekali Ketik, Keuangan Langsung{' '}
+            <span className="text-emerald-600 dark:text-emerald-400 underline decoration-emerald-300 dark:decoration-emerald-700 decoration-wavy decoration-2">
+              Terkendali
+            </span>
           </h1>
 
-          <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 max-w-xs mx-auto leading-relaxed">
-            Catat transaksi cukup dengan mengetik, pantau dompet, terima push notif tagihan &amp; anggaran real-time, kelola utang &amp; impian, hingga ekspor PDF/Excel.
+          <p
+            style={{ '--stagger-index': 2 } as React.CSSProperties}
+            className="motion-stagger text-[11px] font-semibold text-slate-600 dark:text-slate-300 max-w-xs mx-auto leading-relaxed"
+          >
+            Catat banyak transaksi lewat kalimat AI atau scan struk, pantau{' '}
+            <span className="font-extrabold text-slate-800 dark:text-white">Daily Burn Rate</span>,
+            terima notifikasi real-time, hingga ekspor PDF &amp; Excel.
           </p>
 
-          <div className="pt-1 flex flex-col gap-2">
+          {/* TRUST PILLS */}
+          <div
+            style={{ '--stagger-index': 3 } as React.CSSProperties}
+            className="motion-stagger flex flex-wrap items-center justify-center gap-1.5 pt-0.5"
+          >
+            {['AI Multi-Transaksi', 'Scan Struk', 'Notif Real-Time', 'Privacy Mode'].map((pill) => (
+              <span
+                key={pill}
+                className="px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-[9px] font-extrabold text-slate-600 dark:text-slate-300 hover:border-emerald-400 dark:hover:border-emerald-700 transition-colors"
+              >
+                {pill}
+              </span>
+            ))}
+          </div>
+
+          <div
+            style={{ '--stagger-index': 4 } as React.CSSProperties}
+            className="motion-stagger pt-1 flex flex-col gap-2"
+          >
             <Link
               href="/auth"
-              className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-lg shadow-emerald-600/25 transition-all duration-200 transform hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2 group cursor-pointer"
+              className="pressable w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-lg shadow-emerald-600/25 transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2 group"
             >
-              <span>Mulai Catat Keuangan</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-200" />
+              <span>Mulai Catat Gratis</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
             <a
               href="#features"
-              className="w-full py-2.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 font-extrabold text-xs rounded-xl transition-all duration-200 shadow-xs hover:border-slate-400 dark:hover:border-slate-700"
+              className="pressable w-full py-2.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 font-extrabold text-xs rounded-xl transition-all shadow-xs"
             >
-              Pelajari Fitur
+              Lihat Semua Fitur
             </a>
           </div>
 
-          {/* PREVIEW CARD (DENGAN EFEK ELEVATE / FLOAT SAAT HOVER) */}
-          <div className="pt-3">
-            <div className="p-1.5 bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl backdrop-blur-md transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 hover:border-emerald-400/60 dark:hover:border-emerald-800/60">
-              <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 rounded-2xl p-4 space-y-3 text-left">
-                
-                {/* PREVIEW INPUT CEPAT AI */}
-                <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl space-y-1.5 transition-colors hover:bg-emerald-500/15">
-                  <span className="text-[10px] font-extrabold text-emerald-900 dark:text-emerald-300 flex items-center gap-1">
-                    <Sparkles className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0 animate-pulse" />
-                    <span>Input Cepat dengan AI</span>
-                  </span>
+          {/* INTERACTIVE APP PREVIEW MOCKUP */}
+          <div
+            style={{ '--stagger-index': 5 } as React.CSSProperties}
+            className="motion-stagger pt-3"
+          >
+            <div className="motion-float p-1.5 bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl backdrop-blur-md hover:shadow-2xl hover:border-emerald-400/60 dark:hover:border-emerald-700/60 transition-all duration-300">
+              <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 rounded-2xl p-3.5 space-y-3 text-left">
+                {/* MINI TOP BAR */}
+                <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center gap-2">
+                    <div className="w-6 h-6 rounded-lg bg-emerald-600 text-white font-black text-xs flex items-center justify-center">
+                      M
+                    </div>
+                    <span className="text-xs font-black text-slate-900 dark:text-white">
+                      Moneta Live Preview
+                    </span>
+                  </div>
+                  <div className="relative p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                    <Bell className="w-3.5 h-3.5" />
+                    <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 text-white text-[8px] font-black flex items-center justify-center animate-pulse">
+                      2
+                    </span>
+                  </div>
+                </div>
+
+                {/* PREVIEW AI MULTI-TRANSAKSI + SCAN STRUK */}
+                <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl space-y-1.5 hover:bg-emerald-500/15 transition-colors">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-extrabold text-emerald-900 dark:text-emerald-300 flex items-center gap-1">
+                      <Sparkles className="w-3 h-3 text-emerald-600 dark:text-emerald-400 animate-pulse" />
+                      <span>AI Multi-Transaksi &amp; Struk</span>
+                    </span>
+                    <span className="text-[9px] font-black text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 px-1.5 py-0.5 rounded-md">
+                      2 item terdeteksi
+                    </span>
+                  </div>
                   <div className="flex gap-1.5 items-center">
                     <div className="flex-1 min-w-0 px-2.5 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-[10px] text-slate-700 dark:text-slate-300 truncate font-medium">
-                      somay 5rb pake cash
+                      kopi 25rb gopay &amp; parkir 5rb cash
                     </div>
-                    <span className="px-2.5 py-1.5 bg-emerald-600 text-white rounded-lg text-[10px] font-bold flex items-center gap-1 shrink-0 transition-transform active:scale-95">
-                      <Sparkles className="w-3 h-3" />
+                    <span className="p-1.5 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-emerald-600 dark:text-emerald-400 rounded-lg shrink-0">
+                      <Camera className="w-3 h-3" />
+                    </span>
+                    <span className="px-2.5 py-1.5 bg-emerald-600 text-white rounded-lg text-[10px] font-bold flex items-center gap-1 shrink-0">
                       Isi
                     </span>
                   </div>
                 </div>
 
-                {/* BANNER TAGIHAN JATUH TEMPO */}
-                <div className="p-2.5 bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800/80 rounded-xl flex items-center justify-between text-[10px] text-amber-950 dark:text-amber-300">
-                  <div className="flex items-center gap-2 font-bold min-w-0">
-                    <BellRing className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 animate-bounce" style={{ animationDuration: '3s' }} />
-                    <span className="truncate">Spotify Premium — Rp 29.900 (H-2 Jatuh Tempo)</span>
-                  </div>
-                  <span className="font-extrabold text-amber-800 dark:text-amber-300 shrink-0 text-[9px] bg-amber-200/80 dark:bg-amber-900/80 px-2 py-0.5 rounded-md">Bayar</span>
-                </div>
-
-                <div className="flex justify-between items-center pb-2 border-b border-slate-100 dark:border-slate-800">
+                {/* PREVIEW NET WORTH + PRIVACY INTERAKTIF */}
+                <div className="p-3 bg-slate-900 text-white rounded-2xl flex items-center justify-between">
                   <div>
-                    <p className="text-[9px] font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-widest">Total Saldo Bersih</p>
-                    <p className="text-lg font-black text-slate-900 dark:text-white mt-0.5">Rp 14.250.000</p>
+                    <div className="flex items-center gap-1.5">
+                      <p className="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider">
+                        Total Net Worth
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewShowBalance((prev) => !prev)}
+                        aria-label="Toggle Pratinjau Saldo"
+                        className="pressable p-0.5 rounded-md hover:bg-slate-800 text-emerald-400 cursor-pointer"
+                        title="Coba Privacy Mode"
+                      >
+                        {previewShowBalance ? (
+                          <Eye className="w-3.5 h-3.5" />
+                        ) : (
+                          <EyeOff className="w-3.5 h-3.5 text-slate-400" />
+                        )}
+                      </button>
+                    </div>
+                    <p className="text-base font-black mt-0.5">
+                      {previewShowBalance ? 'Rp 14.250.000' : '••••••••'}
+                    </p>
                   </div>
-                  <div className="p-2.5 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 rounded-2xl border border-emerald-200 dark:border-emerald-800 shadow-xs transition-transform hover:rotate-6">
-                    <Wallet className="w-5 h-5" />
+                  <div className="p-2 bg-slate-800 text-emerald-400 rounded-xl border border-slate-700">
+                    <Wallet className="w-4 h-4" />
                   </div>
                 </div>
 
-                {/* STATS ROW */}
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="p-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded-xl transition-transform duration-200 hover:scale-[1.02]">
-                    <p className="text-[9px] font-extrabold text-emerald-900 dark:text-emerald-400">Pemasukan</p>
-                    <p className="text-[11px] font-black text-emerald-700 dark:text-emerald-300 mt-0.5">+Rp 8.500.000</p>
-                  </div>
-                  <div className="p-2 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-xl transition-transform duration-200 hover:scale-[1.02]">
-                    <p className="text-[9px] font-extrabold text-rose-900 dark:text-rose-400">Pengeluaran</p>
-                    <p className="text-[11px] font-black text-rose-700 dark:text-rose-300 mt-0.5">-Rp 2.150.000</p>
-                  </div>
-                </div>
-
-                {/* BUDGET PROGRESS INDICATOR PREVIEW */}
-                <div className="p-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-xl space-y-1.5">
-                  <div className="flex justify-between items-center text-[10px]">
-                    <span className="font-extrabold text-slate-800 dark:text-slate-200 flex items-center gap-1">
-                      <Target className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                      <span>Anggaran Jajan & Hiburan</span>
+                {/* PREVIEW DAILY BURN RATE */}
+                <div className="p-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 rounded-xl space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-extrabold text-slate-800 dark:text-slate-200 flex items-center gap-1">
+                      <Flame className="w-3.5 h-3.5 text-amber-500" />
+                      <span>Daily Burn Rate</span>
                     </span>
-                    <span className="font-black text-amber-700 dark:text-amber-400">80%</span>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[9px] font-black">
+                      Ritme Aman
+                    </span>
                   </div>
-                  <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
-                    <div className="bg-amber-500 dark:bg-amber-400 h-full rounded-full w-[80%] transition-all duration-500" />
+                  <div className="grid grid-cols-2 gap-2 text-[10px]">
+                    <div className="p-2 bg-white dark:bg-slate-900 rounded-lg border border-slate-100 dark:border-slate-800">
+                      <span className="text-slate-400 font-bold block text-[9px]">Rata-rata Harian</span>
+                      <span className="font-black text-slate-900 dark:text-white">Rp 145.000</span>
+                    </div>
+                    <div className="p-2 bg-white dark:bg-slate-900 rounded-lg border border-slate-100 dark:border-slate-800">
+                      <span className="text-slate-400 font-bold block text-[9px]">Aman Harian</span>
+                      <span className="font-black text-emerald-600 dark:text-emerald-400">Rp 180.000</span>
+                    </div>
                   </div>
                 </div>
 
-                {/* TRANSACTIONS LIST */}
-                <div className="space-y-1.5 pt-0.5">
-                  <p className="text-[9px] font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Transaksi Terbaru</p>
-                  
-                  <div className="p-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl flex justify-between items-center text-[11px] transition-all hover:bg-slate-100 dark:hover:bg-slate-800">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                      <div>
-                        <p className="font-bold text-slate-900 dark:text-white">Gaji Utama</p>
-                        <p className="text-[9px] text-slate-600 dark:text-slate-300 font-medium">BCA • Hari ini</p>
-                      </div>
-                    </div>
-                    <span className="font-black text-emerald-600 dark:text-emerald-400">+Rp 8.500.000</span>
-                  </div>
+                {/* PREVIEW AI INSIGHT */}
+                <div className="p-2.5 bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 rounded-xl flex items-start gap-2 text-[10px]">
+                  <Lightbulb className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                  <p className="text-amber-900 dark:text-amber-200 font-bold leading-snug">
+                    AI Insight: Pengeluaran jajan turun 14% minggu ini, pertahankan ritme amanmu!
+                  </p>
+                </div>
 
-                  <div className="p-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl flex justify-between items-center text-[11px] transition-all hover:bg-slate-100 dark:hover:bg-slate-800">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-blue-500" />
-                      <div>
-                        <p className="font-bold text-slate-900 dark:text-white">Transfer ke Mandiri</p>
-                        <p className="text-[9px] text-slate-600 dark:text-slate-300 font-medium">Top Up Tabungan</p>
-                      </div>
-                    </div>
-                    <span className="font-black text-slate-800 dark:text-slate-200">Rp 1.000.000</span>
+                {/* BANNER TAGIHAN */}
+                <div className="p-2.5 bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 rounded-xl flex items-center justify-between text-[10px] text-indigo-950 dark:text-indigo-200">
+                  <div className="flex items-center gap-2 font-bold min-w-0">
+                    <BellRing className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                    <span className="truncate">Wi-Fi Rumah — Rp 320.000 (H-2)</span>
                   </div>
+                  <span className="font-extrabold text-white bg-emerald-600 px-2 py-0.5 rounded-md shrink-0 text-[9px]">
+                    Bayar
+                  </span>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* FEATURES SECTION (HOVER GLOW & INTERACTIVE CARDS) */}
-        <section id="features" className="relative z-10 py-8 px-4 bg-white dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 transition-colors">
+        {/* FEATURES SECTION */}
+        <section
+          id="features"
+          ref={featuresRef}
+          className="relative z-10 py-8 px-4 bg-white dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 transition-colors"
+        >
           <div className="w-full max-w-md mx-auto space-y-5">
             <div className="text-center space-y-1">
-              <h2 className="text-lg font-black text-slate-900 dark:text-white">Keunggulan Utama Moneta</h2>
-              <p className="text-[11px] text-slate-600 dark:text-slate-300 font-semibold">Fitur terpadu untuk fleksibilitas arus kas harian kamu.</p>
+              <h2 className="text-lg font-black text-slate-900 dark:text-white">
+                Semua yang Kamu Butuhkan
+              </h2>
+              <p className="text-[11px] text-slate-600 dark:text-slate-300 font-semibold">
+                Dirancang cepat untuk pemakaian harian di layar ponsel.
+              </p>
             </div>
 
             <div className="space-y-3">
-              {/* FEATURE AI */}
-              <div className="p-4 bg-emerald-50 dark:bg-emerald-950/30 rounded-2xl border border-emerald-200 dark:border-emerald-900/60 flex items-start gap-3.5 group hover:border-emerald-400 dark:hover:border-emerald-700 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
-                <div className="p-2.5 bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-400 rounded-xl shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-300">
+              {/* FEATURE AI MULTI & STRUK */}
+              <div
+                style={{ '--stagger-index': 0 } as React.CSSProperties}
+                className={`${featuresVisible ? 'motion-stagger' : 'opacity-0'} p-4 bg-emerald-50 dark:bg-emerald-950/30 rounded-2xl border border-emerald-200 dark:border-emerald-900/60 flex items-start gap-3.5 group hover:-translate-y-0.5 hover:shadow-md hover:border-emerald-400 dark:hover:border-emerald-700 transition-all duration-200`}
+              >
+                <div className="p-2.5 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 rounded-xl shrink-0 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-200">
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
-                    <span>Input Cepat dengan AI</span>
-                    <span className="text-[8px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 bg-emerald-600 text-white rounded-md">Baru</span>
+                    <span>AI Multi-Transaksi &amp; Scan Struk</span>
+                    <span className="text-[8px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 bg-emerald-600 text-white rounded-md">
+                      AI
+                    </span>
                   </h3>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-snug mt-0.5">
-                    Cukup ketik seperti ngobrol, misalnya &quot;somay 5rb pake cash&quot;. Nominal, dompet, kategori, dan tanggal terisi otomatis, tinggal simpan.
+                    Ketik banyak transaksi dalam satu kalimat atau foto struk kasir — nominal, kategori, dompet, dan tanggal langsung terisi otomatis.
                   </p>
                 </div>
               </div>
 
-              {/* FEATURE 1 */}
-              <div className="p-4 bg-slate-50 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-3.5 group hover:border-sky-300 dark:hover:border-sky-800 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
-                <div className="p-2.5 bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-400 rounded-xl shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-300">
-                  <CreditCard className="w-4 h-4" />
+              {/* FEATURE AI INSIGHT & BURN RATE */}
+              <div
+                style={{ '--stagger-index': 1 } as React.CSSProperties}
+                className={`${featuresVisible ? 'motion-stagger' : 'opacity-0'} p-4 bg-slate-50 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-3.5 group hover:-translate-y-0.5 hover:shadow-md hover:border-amber-300 dark:hover:border-amber-800 transition-all duration-200`}
+              >
+                <div className="p-2.5 bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400 rounded-xl shrink-0 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-200">
+                  <Flame className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-black text-slate-900 dark:text-white">Multi Rekening & Dompet</h3>
+                  <h3 className="text-xs font-black text-slate-900 dark:text-white">
+                    Daily Burn Rate &amp; Evaluasi AI
+                  </h3>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-snug mt-0.5">
-                    Pisahkan saldo kas tunai, rekening bank, hingga e-wallet secara akurat dan terisolasi.
+                    Pantau batas pengeluaran aman harian dari sisa anggaran dan dapatkan 3 poin evaluasi plus saran hemat bulanan dari Gemini AI.
                   </p>
                 </div>
               </div>
 
-              {/* FEATURE 2 */}
-              <div className="p-4 bg-slate-50 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-3.5 group hover:border-indigo-300 dark:hover:border-indigo-800 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
-                <div className="p-2.5 bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-400 rounded-xl shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-300">
-                  <CalendarCheck className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-xs font-black text-slate-900 dark:text-white">Tagihan Rutin & Langganan</h3>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-snug mt-0.5">
-                    Inventarisir Wi-Fi, Kost, Netflix, hingga Listrik dengan kalkulasi komitmen bulanan & pengingat jatuh tempo.
-                  </p>
-                </div>
-              </div>
-
-              {/* FEATURE 3 */}
-              <div className="p-4 bg-slate-50 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-3.5 group hover:border-rose-300 dark:hover:border-rose-800 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
-                <div className="p-2.5 bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-400 rounded-xl shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-300">
-                  <HandCoins className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-xs font-black text-slate-900 dark:text-white">Kelola Utang & Piutang</h3>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-snug mt-0.5">
-                    Catat hak piutang dan kewajiban utang lengkap dengan fitur bayar cicilan serta arsip riwayat lunas.
-                  </p>
-                </div>
-              </div>
-
-              {/* FEATURE 4 */}
-              <div className="p-4 bg-slate-50 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-3.5 group hover:border-amber-300 dark:hover:border-amber-800 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
-                <div className="p-2.5 bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-400 rounded-xl shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-300">
-                  <Target className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-xs font-black text-slate-900 dark:text-white">Anggaran Bulanan & Peringatan Limit</h3>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-snug mt-0.5">
-                    Tetapkan batas maksimal belanja per kategori dan dapatkan notifikasi saat mendekati limit.
-                  </p>
-                </div>
-              </div>
-
-              {/* FEATURE 5 */}
-              <div className="p-4 bg-slate-50 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-3.5 group hover:border-emerald-300 dark:hover:border-emerald-800 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
-                <div className="p-2.5 bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-400 rounded-xl shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-300">
-                  <PiggyBank className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-xs font-black text-slate-900 dark:text-white">Target Tabungan & Impian</h3>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-snug mt-0.5">
-                    Tetapkan target finansial seperti liburan, gadget, atau dana darurat dan pantau progresnya.
-                  </p>
-                </div>
-              </div>
-
-              {/* FEATURE PUSH NOTIFICATION */}
-              <div className="p-4 bg-slate-50 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-3.5 group hover:border-emerald-300 dark:hover:border-emerald-800 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
-                <div className="p-2.5 bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-400 rounded-xl shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-300">
+              {/* FEATURE REAL-TIME SOCKET + PUSH */}
+              <div
+                style={{ '--stagger-index': 2 } as React.CSSProperties}
+                className={`${featuresVisible ? 'motion-stagger' : 'opacity-0'} p-4 bg-slate-50 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-3.5 group hover:-translate-y-0.5 hover:shadow-md hover:border-emerald-300 dark:hover:border-emerald-800 transition-all duration-200`}
+              >
+                <div className="p-2.5 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 rounded-xl shrink-0 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-200">
                   <Bell className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
-                    <span>Push Notifikasi Real-Time</span>
-                    <span className="text-[8px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 bg-emerald-600 text-white rounded-md">PWA</span>
+                    <span>Notifikasi Real-Time &amp; Web Push</span>
+                    <span className="text-[8px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 bg-emerald-600 text-white rounded-md">
+                      Live
+                    </span>
                   </h3>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-snug mt-0.5">
-                    Terima pengingat tagihan bulanan, jatuh tempo utang, peringatan anggaran 80%/over-budget, dan info transaksi langsung ke HP meski aplikasi ditutup.
+                    Notifikasi transaksi, peringatan anggaran 80%/100%, serta pengingat tagihan &amp; utang langsung masuk ke lonceng aplikasi dan layar HP.
                   </p>
                 </div>
               </div>
 
-              {/* FEATURE 6 */}
-              <div className="p-4 bg-slate-50 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-3.5 group hover:border-purple-300 dark:hover:border-purple-800 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
-                <div className="p-2.5 bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-400 rounded-xl shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-300">
+              {/* FEATURE MULTI WALLET & PRIVACY MODE */}
+              <div
+                style={{ '--stagger-index': 3 } as React.CSSProperties}
+                className={`${featuresVisible ? 'motion-stagger' : 'opacity-0'} p-4 bg-slate-50 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-3.5 group hover:-translate-y-0.5 hover:shadow-md hover:border-sky-300 dark:hover:border-sky-800 transition-all duration-200`}
+              >
+                <div className="p-2.5 bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-400 rounded-xl shrink-0 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-200">
+                  <CreditCard className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-black text-slate-900 dark:text-white">
+                    Multi-Dompet &amp; Privacy Mode Global
+                  </h3>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-snug mt-0.5">
+                    Pisahkan saldo Bank, E-Wallet, E-Money, dan Tunai dalam kartu virtual dengan mode sembunyikan saldo yang tersinkron di semua halaman.
+                  </p>
+                </div>
+              </div>
+
+              {/* FEATURE TAGIHAN & UTANG */}
+              <div
+                style={{ '--stagger-index': 4 } as React.CSSProperties}
+                className={`${featuresVisible ? 'motion-stagger' : 'opacity-0'} p-4 bg-slate-50 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-3.5 group hover:-translate-y-0.5 hover:shadow-md hover:border-indigo-300 dark:hover:border-indigo-800 transition-all duration-200`}
+              >
+                <div className="p-2.5 bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-400 rounded-xl shrink-0 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-200">
+                  <CalendarCheck className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-black text-slate-900 dark:text-white">
+                    Tagihan Rutin &amp; Utang Piutang
+                  </h3>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-snug mt-0.5">
+                    Bayar tagihan bulanan dengan dompet pilihan, catat cicilan utang/piutang, serta lihat daftar kontak yang sering bertransaksi.
+                  </p>
+                </div>
+              </div>
+
+              {/* FEATURE ANGGARAN & IMPIAN */}
+              <div
+                style={{ '--stagger-index': 5 } as React.CSSProperties}
+                className={`${featuresVisible ? 'motion-stagger' : 'opacity-0'} p-4 bg-slate-50 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-3.5 group hover:-translate-y-0.5 hover:shadow-md hover:border-rose-300 dark:hover:border-rose-800 transition-all duration-200`}
+              >
+                <div className="p-2.5 bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-400 rounded-xl shrink-0 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-200">
+                  <PiggyBank className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-black text-slate-900 dark:text-white">
+                    Anggaran Bulanan &amp; Target Impian
+                  </h3>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-snug mt-0.5">
+                    Salin anggaran bulan lalu dalam 1 klik, pantau limit per kategori, dan wujudkan target tabungan masa depanmu.
+                  </p>
+                </div>
+              </div>
+
+              {/* FEATURE EKSPOR & PWA */}
+              <div
+                style={{ '--stagger-index': 6 } as React.CSSProperties}
+                className={`${featuresVisible ? 'motion-stagger' : 'opacity-0'} p-4 bg-slate-50 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-3.5 group hover:-translate-y-0.5 hover:shadow-md hover:border-purple-300 dark:hover:border-purple-800 transition-all duration-200`}
+              >
+                <div className="p-2.5 bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-400 rounded-xl shrink-0 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-200">
                   <FileText className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-black text-slate-900 dark:text-white">Ekspor Laporan PDF, Excel &amp; Email</h3>
+                  <h3 className="text-xs font-black text-slate-900 dark:text-white">
+                    Ekspor PDF, Excel &amp; Kirim Email
+                  </h3>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-snug mt-0.5">
-                    Pratinjau laporan resmi berlogo Moneta, unduh PDF atau Excel (.xlsx), dan kirimkan langsung ke email kamu.
+                    Pratinjau laporan resmi berlogo Moneta, unduh PDF/Excel lintas bulan, atau kirim langsung ke emailmu.
                   </p>
                 </div>
               </div>
 
-              {/* FEATURE 7: MOBILE FIRST PWA */}
-              <div className="p-4 bg-slate-50 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-3.5 group hover:border-sky-300 dark:hover:border-sky-800 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
-                <div className="p-2.5 bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-400 rounded-xl shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-300">
+              {/* FEATURE PWA */}
+              <div
+                style={{ '--stagger-index': 7 } as React.CSSProperties}
+                className={`${featuresVisible ? 'motion-stagger' : 'opacity-0'} p-4 bg-slate-50 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start gap-3.5 group hover:-translate-y-0.5 hover:shadow-md hover:border-slate-400 dark:hover:border-slate-600 transition-all duration-200`}
+              >
+                <div className="p-2.5 bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl shrink-0 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-200">
                   <Smartphone className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-black text-slate-900 dark:text-white">Mobile-First &amp; Siap Offline</h3>
+                  <h3 className="text-xs font-black text-slate-900 dark:text-white">
+                    Mobile-First PWA &amp; Motion Native
+                  </h3>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-snug mt-0.5">
-                    Desain ringkas seukuran layar HP yang konsisten di mobile maupun desktop, lengkap dengan dukungan instalasi PWA &amp; caching aset statis.
+                    Pasang di layar utama HP dengan pintasan cepat (*app shortcuts*), animasi responsif, dan mode gelap/terang.
                   </p>
                 </div>
               </div>
@@ -387,26 +501,25 @@ export default function LandingPage() {
       <footer className="relative z-10 py-6 px-4 text-center border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2 transition-colors">
         <div className="flex items-center justify-center gap-1.5 text-[10px] font-bold text-slate-600 dark:text-slate-300">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-          <span>Keamanan & Data Terenkripsi</span>
+          <span>Keamanan &amp; Data Terenkripsi</span>
         </div>
         <p className="text-[10px] text-slate-600 dark:text-slate-300 font-medium">
           Moneta &copy; {new Date().getFullYear()} • Kelola Keuangan Pribadi Lebih Mudah
         </p>
       </footer>
 
-      {/* FLOATING SCROLL-TO-TOP BUTTON (SMOOTH APPEARANCE) */}
+      {/* FLOATING SCROLL-TO-TOP BUTTON */}
       {showScrollTop && (
         <button
           type="button"
           onClick={scrollToTop}
           aria-label="Kembali ke Atas"
-          className="fixed bottom-5 left-[calc(50%+140px)] -translate-x-1/2 z-50 p-3 bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white rounded-full shadow-xl border border-slate-700/50 backdrop-blur-md transition-all duration-200 transform hover:scale-110 active:scale-90 cursor-pointer"
+          className="pressable fixed bottom-5 left-[calc(50%+140px)] -translate-x-1/2 z-50 p-3 bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white rounded-full shadow-xl border border-slate-700/50 backdrop-blur-md transition-all cursor-pointer"
           title="Kembali ke Atas"
         >
           <ArrowUp className="w-4 h-4" />
         </button>
       )}
-
     </div>
   );
 }

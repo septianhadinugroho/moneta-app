@@ -88,6 +88,19 @@ body {
   }
 }
 
+@keyframes monetaFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.motion-float {
+  animation: monetaFloat 4.5s ease-in-out infinite;
+}
+
 /* Staggered list item entrance: 240ms ease-out + ~45ms jeda per item */
 .motion-stagger {
   opacity: 0;
@@ -151,7 +164,8 @@ button:not(:disabled):active,
   .motion-backdrop,
   .motion-modal,
   .motion-sheet-bottom,
-  .motion-dropdown {
+  .motion-dropdown,
+  .motion-float {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
